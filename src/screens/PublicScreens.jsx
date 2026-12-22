@@ -99,7 +99,7 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
               >
                 Science. Clarity.
                 <br />
-                <span style={{ color: '#93c5fd' }}>Expert Testimony.</span>
+                <span style={{ color: '#ffffff' }}>Expert Testimony.</span>
               </h1>
               <p
                 style={{
@@ -154,7 +154,7 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
               width: 36,
               height: 36,
               borderRadius: '50%',
-              background: '#156b48',
+              background: 'var(--navy-deep)',
               color: '#ffffff',
               display: 'flex',
               alignItems: 'center',
@@ -218,50 +218,6 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
               </button>
             );
           })}
-        </div>
-      </div>
-
-      {/* Active Matters & Next Call Horizontal Cards */}
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h2 style={{ fontSize: 17 }}>Portal Overview</h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('dashboard')}
-            style={{ fontSize: 13, fontWeight: 600, color: 'var(--green-primary)' }}
-          >
-            See All
-          </button>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
-          <div
-            className="card"
-            style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 6, cursor: 'pointer' }}
-            onClick={() => onNavigate('dashboard')}
-          >
-            <span className="badge badge-green" style={{ alignSelf: 'flex-start', fontSize: 11 }}>
-              {projects.length} Active
-            </span>
-            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--green-deep)' }}>Client Matters</div>
-            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-              Track milestones &amp; status
-            </div>
-          </div>
-
-          <div
-            className="card"
-            style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 6, cursor: 'pointer' }}
-            onClick={() => onNavigate('book-call')}
-          >
-            <span className="badge badge-neutral" style={{ alignSelf: 'flex-start', fontSize: 11 }}>
-              {nextApt ? nextApt.time : 'Available'}
-            </span>
-            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--green-deep)' }}>Next Call</div>
-            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-              {nextApt ? nextApt.date : 'Book consultation'}
-            </div>
-          </div>
         </div>
       </div>
 
@@ -334,6 +290,59 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
               </div>
             );
           })}
+        </div>
+      </div>
+      {/* Expert Insights with Images */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h2 style={{ fontSize: 17 }}>Latest Insights</h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('articles')}
+            style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy-deep)' }}
+          >
+            See All
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div
+            className="card"
+            style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            onClick={() => onNavigate('articles')}
+          >
+            <img
+              src="/service-witness.jpg"
+              alt="Hatch-Waxman Litigation"
+              style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span className="badge badge-neutral" style={{ fontSize: 10, marginBottom: 4 }}>Expert Witness</span>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.3 }}>
+                Excipient Equivalence in Hatch-Waxman Litigation
+              </div>
+            </div>
+            <ArrowRight size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          </div>
+
+          <div
+            className="card"
+            style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            onClick={() => onNavigate('articles')}
+          >
+            <img
+              src="/service-lab.jpg"
+              alt="Module 3 CMC"
+              style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span className="badge badge-neutral" style={{ fontSize: 10, marginBottom: 4 }}>Regulatory</span>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.3 }}>
+                Structuring Module 3 CMC Sections for FDA Review
+              </div>
+            </div>
+            <ArrowRight size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          </div>
         </div>
       </div>
     </div>
@@ -453,6 +462,59 @@ export function AboutExpertScreen({ onNavigate }) {
                 <li key={idx}>{aff}</li>
               ))}
             </ul>
+          </div>
+        </div>
+      </div>
+      {/* Expert Insights with Images */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h2 style={{ fontSize: 17 }}>Latest Insights</h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('articles')}
+            style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy-deep)' }}
+          >
+            See All
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div
+            className="card"
+            style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            onClick={() => onNavigate('articles')}
+          >
+            <img
+              src="/service-witness.jpg"
+              alt="Hatch-Waxman Litigation"
+              style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span className="badge badge-neutral" style={{ fontSize: 10, marginBottom: 4 }}>Expert Witness</span>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.3 }}>
+                Excipient Equivalence in Hatch-Waxman Litigation
+              </div>
+            </div>
+            <ArrowRight size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          </div>
+
+          <div
+            className="card"
+            style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            onClick={() => onNavigate('articles')}
+          >
+            <img
+              src="/service-lab.jpg"
+              alt="Module 3 CMC"
+              style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span className="badge badge-neutral" style={{ fontSize: 10, marginBottom: 4 }}>Regulatory</span>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.3 }}>
+                Structuring Module 3 CMC Sections for FDA Review
+              </div>
+            </div>
+            <ArrowRight size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
           </div>
         </div>
       </div>
@@ -612,7 +674,7 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
         </div>
 
         {/* Right 2-Column Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, alignItems: 'stretch' }}>
           {filtered.map((srv, idx) => (
             <div
               key={srv.id}
@@ -651,6 +713,59 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
               </button>
             </div>
           ))}
+        </div>
+      </div>
+      {/* Expert Insights with Images */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h2 style={{ fontSize: 17 }}>Latest Insights</h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('articles')}
+            style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy-deep)' }}
+          >
+            See All
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div
+            className="card"
+            style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            onClick={() => onNavigate('articles')}
+          >
+            <img
+              src="/service-witness.jpg"
+              alt="Hatch-Waxman Litigation"
+              style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span className="badge badge-neutral" style={{ fontSize: 10, marginBottom: 4 }}>Expert Witness</span>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.3 }}>
+                Excipient Equivalence in Hatch-Waxman Litigation
+              </div>
+            </div>
+            <ArrowRight size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          </div>
+
+          <div
+            className="card"
+            style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            onClick={() => onNavigate('articles')}
+          >
+            <img
+              src="/service-lab.jpg"
+              alt="Module 3 CMC"
+              style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span className="badge badge-neutral" style={{ fontSize: 10, marginBottom: 4 }}>Regulatory</span>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.3 }}>
+                Structuring Module 3 CMC Sections for FDA Review
+              </div>
+            </div>
+            <ArrowRight size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          </div>
         </div>
       </div>
     </div>
@@ -928,6 +1043,59 @@ export function BookCallScreen({ appointments, onAddAppointment, onUpdateAppoint
               </div>
             ))
           )}
+        </div>
+      </div>
+      {/* Expert Insights with Images */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h2 style={{ fontSize: 17 }}>Latest Insights</h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('articles')}
+            style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy-deep)' }}
+          >
+            See All
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div
+            className="card"
+            style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            onClick={() => onNavigate('articles')}
+          >
+            <img
+              src="/service-witness.jpg"
+              alt="Hatch-Waxman Litigation"
+              style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span className="badge badge-neutral" style={{ fontSize: 10, marginBottom: 4 }}>Expert Witness</span>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.3 }}>
+                Excipient Equivalence in Hatch-Waxman Litigation
+              </div>
+            </div>
+            <ArrowRight size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          </div>
+
+          <div
+            className="card"
+            style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            onClick={() => onNavigate('articles')}
+          >
+            <img
+              src="/service-lab.jpg"
+              alt="Module 3 CMC"
+              style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span className="badge badge-neutral" style={{ fontSize: 10, marginBottom: 4 }}>Regulatory</span>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.3 }}>
+                Structuring Module 3 CMC Sections for FDA Review
+              </div>
+            </div>
+            <ArrowRight size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          </div>
         </div>
       </div>
     </div>

@@ -400,8 +400,8 @@ export function App() {
                   }
                 }}
                 style={{
-                  width: 44,
-                  height: 44,
+                  width: 34,
+                  height: 34,
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
