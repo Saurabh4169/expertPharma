@@ -553,7 +553,18 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
     const detailImg = srvIdx % 2 === 0 ? '/service-witness.jpg' : '/service-lab.jpg';
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div
+        className="no-scrollbar"
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          padding: '16px 16px calc(116px + env(safe-area-inset-bottom, 0px))',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+        }}
+      >
         {/* Clean Hero Image (No gradient) */}
         <div style={{ borderRadius: 14, overflow: 'hidden', height: 140 }}>
           <img
@@ -602,18 +613,24 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      {/* Sticky Header: Segmented Toggle + Search Bar */}
+    <div
+      style={{
+        flex: 1,
+        minHeight: 0,
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Locked Fixed Header: Segmented Toggle + Search Bar */}
       <div
         style={{
-          position: 'sticky',
-          top: 0,
+          flexShrink: 0,
           zIndex: 20,
-          margin: '-16px -16px 0',
           padding: '12px 16px 10px',
-          background: 'rgba(245, 248, 252, 0.96)',
-          backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid rgba(225, 234, 243, 0.85)',
+          background: 'var(--bg-page)',
+          borderBottom: '1px solid var(--border-light)',
           display: 'flex',
           flexDirection: 'column',
           gap: 10,
@@ -726,67 +743,96 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
       </div>
 
       {serviceMode === 'pharmacy' ? (
-        <PharmacyScreen stickyTopOffset={68} />
+        <div
+          className="no-scrollbar"
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            padding: '14px 16px calc(116px + env(safe-area-inset-bottom, 0px))',
+            WebkitOverflowScrolling: 'touch',
+          }}
+        >
+          <PharmacyScreen embedded />
+        </div>
       ) : (
-        <>
-          {/* Sticky Left Category Rail + Scrollable Right 2-Column Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: 10, alignItems: 'start' }}>
-            {/* Sticky Left Rail */}
-            <div
-              style={{
-                position: 'sticky',
-                top: 126,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-                borderRight: '1px solid var(--border-light)',
-                paddingRight: 6,
-                alignSelf: 'start',
-              }}
-            >
-              {railCategories.map((cat) => {
-                const Icon = cat.icon;
-                const active = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.id)}
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: 'grid',
+            gridTemplateColumns: '74px 1fr',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Independently Locked Left Category Rail */}
+          <div
+            className="no-scrollbar"
+            style={{
+              height: '100%',
+              overflowY: 'auto',
+              WebkitOverflowScrolling: 'touch',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              borderRight: '1px solid var(--border-light)',
+              padding: '12px 6px calc(116px + env(safe-area-inset-bottom, 0px)) 8px',
+              background: 'var(--bg-page)',
+            }}
+          >
+            {railCategories.map((cat) => {
+              const Icon = cat.icon;
+              const active = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 4,
+                    padding: '6px 2px',
+                    borderRadius: 12,
+                    background: active ? 'var(--bg-subtle)' : 'transparent',
+                    flexShrink: 0,
+                  }}
+                >
+                  <div
                     style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 4,
-                      padding: '6px 2px',
+                      width: 42,
+                      height: 42,
                       borderRadius: 12,
-                      background: active ? 'var(--bg-subtle)' : 'transparent',
+                      background: active ? 'var(--navy-gradient)' : '#ffffff',
+                      border: active ? 'none' : '1px solid var(--border-light)',
+                      boxShadow: active ? 'var(--navy-shadow-sm)' : 'var(--shadow-xs)',
+                      color: active ? '#ffffff' : 'var(--navy-deep)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
                   >
-                    <div
-                      style={{
-                        width: 42,
-                        height: 42,
-                        borderRadius: 12,
-                        background: active ? 'var(--navy-gradient)' : '#ffffff',
-                        border: active ? 'none' : '1px solid var(--border-light)',
-                        boxShadow: active ? 'var(--navy-shadow-sm)' : 'var(--shadow-xs)',
-                        color: active ? '#ffffff' : 'var(--navy-deep)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Icon size={18} />
-                    </div>
-                    <span style={{ fontSize: 10, fontWeight: active ? 700 : 500, color: active ? 'var(--navy-deep)' : 'var(--text-muted)' }}>
-                      {cat.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    <Icon size={18} />
+                  </div>
+                  <span style={{ fontSize: 10, fontWeight: active ? 700 : 500, color: active ? 'var(--navy-deep)' : 'var(--text-muted)' }}>
+                    {cat.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-            {/* Right 2-Column Grid */}
+          {/* Independently Scrollable Right 2-Column Service Grid */}
+          <div
+            className="no-scrollbar"
+            style={{
+              height: '100%',
+              overflowY: 'auto',
+              WebkitOverflowScrolling: 'touch',
+              padding: '12px 14px calc(116px + env(safe-area-inset-bottom, 0px)) 10px',
+            }}
+          >
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, alignItems: 'stretch' }}>
               {filtered.map((srv, idx) => (
                 <div
@@ -828,7 +874,7 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
               ))}
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

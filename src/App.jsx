@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Home,
   UserCheck,
@@ -89,6 +89,13 @@ export function App() {
   const [user, setUser] = useState(null);
   const [activeScreen, setActiveScreen] = useState(getRouteFromHash);
   const [preselectedService, setPreselectedService] = useState('');
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [activeScreen]);
 
   useEffect(() => {
     const timer = setTimeout(() => setShowSplash(false), 1500);
@@ -426,8 +433,24 @@ export function App() {
             </header>
           )}
 
-          <div className="app-scroll">
-            <main key={activeScreen} className="page-container screen-enter">
+          <div
+            ref={scrollRef}
+            className="app-scroll"
+            style={
+              activeScreen === 'services'
+                ? { overflowY: 'hidden', paddingBottom: 0, display: 'flex', flexDirection: 'column' }
+                : undefined
+            }
+          >
+            <main
+              key={activeScreen}
+              className="page-container screen-enter"
+              style={
+                activeScreen === 'services'
+                  ? { flex: 1, minHeight: 0, height: '100%', padding: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+                  : undefined
+              }
+            >
               {renderScreen()}
             </main>
           </div>
