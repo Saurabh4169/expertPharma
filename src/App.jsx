@@ -83,10 +83,16 @@ function getRouteFromHash() {
 }
 
 export function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const [user, setUser] = useState(null);
   const [activeScreen, setActiveScreen] = useState(getRouteFromHash);
   const [preselectedService, setPreselectedService] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowSplash(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => setActiveScreen(getRouteFromHash());
@@ -103,6 +109,21 @@ export function App() {
   const [invoices, setInvoices] = useState(INITIAL_INVOICES);
   const [articles, setArticles] = useState(INITIAL_ARTICLES);
   const [enquiries, setEnquiries] = useState(INITIAL_ENQUIRIES);
+
+  if (showSplash) {
+    return (
+      <div className="phone-stage">
+        <div className="phone-frame" style={{ background: '#ffffff', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
+          <img
+            src="/logo.png"
+            alt="ExpertPharma, LLC"
+            className="screen-enter"
+            style={{ width: '100%', maxWidth: 260, height: 'auto', objectFit: 'contain' }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (
