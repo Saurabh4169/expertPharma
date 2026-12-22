@@ -62,8 +62,9 @@ export function LoginScreen({ onLogin }) {
             borderRadius: 'var(--radius-pill)',
             fontWeight: 700,
             fontSize: 14,
-            background: tab === 'login' ? 'var(--navy-deep)' : 'transparent',
+            background: tab === 'login' ? 'var(--navy-gradient)' : 'transparent',
             color: tab === 'login' ? '#ffffff' : 'var(--text-secondary)',
+            boxShadow: tab === 'login' ? 'var(--navy-shadow-sm)' : 'none',
             transition: 'all 0.15s ease',
           }}
         >
@@ -80,8 +81,9 @@ export function LoginScreen({ onLogin }) {
             borderRadius: 'var(--radius-pill)',
             fontWeight: 700,
             fontSize: 14,
-            background: tab === 'signup' ? 'var(--navy-deep)' : 'transparent',
+            background: tab === 'signup' ? 'var(--navy-gradient)' : 'transparent',
             color: tab === 'signup' ? '#ffffff' : 'var(--text-secondary)',
+            boxShadow: tab === 'signup' ? 'var(--navy-shadow-sm)' : 'none',
             transition: 'all 0.15s ease',
           }}
         >

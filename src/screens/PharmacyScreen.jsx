@@ -112,7 +112,7 @@ export function PharmacyScreen() {
                 height: 18,
                 borderRadius: 999,
                 padding: '0 4px',
-                background: 'var(--navy-deep)',
+                background: 'var(--navy-gradient)',
                 color: '#ffffff',
                 fontSize: 10,
                 fontWeight: 700,
@@ -241,7 +241,7 @@ export function PharmacyScreen() {
                     height: 112,
                     borderRadius: 10,
                     overflow: 'hidden',
-                    background: '#f1f5fa',
+                    background: 'var(--surface-ice)',
                     cursor: 'pointer',
                   }}
                 >
@@ -291,7 +291,8 @@ export function PharmacyScreen() {
                       display: 'grid',
                       gridTemplateColumns: '1fr auto 1fr',
                       alignItems: 'center',
-                      background: 'var(--navy-deep)',
+                      background: 'var(--navy-gradient)',
+                      boxShadow: 'var(--navy-shadow-sm)',
                       color: '#ffffff',
                       borderRadius: 8,
                       height: 32,

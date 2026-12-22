@@ -487,7 +487,7 @@ export function AccountScreen({ user, onNavigate, onLogout }) {
             width: 46,
             height: 46,
             borderRadius: '50%',
-            background: 'var(--navy-deep)',
+            background: 'var(--navy-gradient)',
             color: '#ffffff',
             display: 'flex',
             alignItems: 'center',
@@ -495,6 +495,7 @@ export function AccountScreen({ user, onNavigate, onLogout }) {
             fontWeight: 700,
             fontSize: 16,
             flexShrink: 0,
+            boxShadow: 'var(--navy-shadow-sm)',
           }}
         >
           {user.name
