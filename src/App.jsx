@@ -308,30 +308,19 @@ export function App() {
         <div className="app-scroll">
           {/* Topbar */}
           {activeScreen === 'home' ? (
-            <header className="topbar">
+            <header className="topbar" style={{ paddingTop: 6, paddingBottom: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div
-                  style={{
-                    width: 30,
-                    height: 30,
-                    borderRadius: 8,
-                    background: 'var(--green-deep)',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <ShieldCheck size={17} />
-                </div>
-                <span style={{ fontWeight: 700, color: 'var(--green-deep)', fontSize: 15 }}>
+                <img
+                  src="/logo-icon.png"
+                  alt={FIRM_INFO.name}
+                  style={{ height: 32, width: 32, borderRadius: 8, objectFit: 'contain', display: 'block' }}
+                />
+                <span style={{ fontWeight: 700, color: 'var(--navy-deep)', fontSize: 16 }}>
                   {FIRM_INFO.name}
                 </span>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
-                <span className="badge badge-green" style={{ fontSize: 11 }}>{user.role}</span>
 
                 <button
                   type="button"

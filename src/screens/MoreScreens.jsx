@@ -477,7 +477,7 @@ export function AccountScreen({ user, onNavigate, onLogout }) {
           display: 'flex',
           alignItems: 'center',
           gap: 12,
-          background: 'linear-gradient(135deg, #ffffff 0%, #f2f9f5 100%)',
+          background: '#ffffff',
         }}
       >
         <div
@@ -485,7 +485,7 @@ export function AccountScreen({ user, onNavigate, onLogout }) {
             width: 46,
             height: 46,
             borderRadius: '50%',
-            background: 'var(--green-deep)',
+            background: 'var(--navy-deep)',
             color: '#ffffff',
             display: 'flex',
             alignItems: 'center',
@@ -549,8 +549,8 @@ export function AccountScreen({ user, onNavigate, onLogout }) {
                         width: 32,
                         height: 32,
                         borderRadius: 10,
-                        background: 'var(--bg-highlight)',
-                        color: 'var(--green-deep)',
+                        background: 'var(--bg-subtle)',
+                        color: 'var(--navy-deep)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
