@@ -528,64 +528,125 @@ export function MessagesScreen({ messages, onSendMessage }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div>
-        <h1 style={{ fontSize: 24, marginBottom: 4 }}>Private Consultant Messages</h1>
-        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          Direct, confidential channel with Frank A. Chrzanowski, Ph.D.
-        </p>
-      </div>
-
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', height: 480, padding: 0, overflow: 'hidden' }}>
-        <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {messages.length === 0 ? (
-            <StateView type="empty" title="No messages yet" message="Start a confidential conversation below." />
-          ) : (
-            messages.map((m) => {
-              const isClient = m.role === 'client';
-              return (
-                <div
-                  key={m.id}
-                  style={{
-                    alignSelf: isClient ? 'flex-end' : 'flex-start',
-                    maxWidth: '80%',
-                    background: isClient ? 'var(--green-deep)' : 'var(--bg-subtle)',
-                    color: isClient ? '#ffffff' : 'var(--text-primary)',
-                    padding: '12px 16px',
-                    borderRadius: 16,
-                  }}
-                >
-                  <div style={{ fontSize: 11.5, opacity: 0.8, marginBottom: 4 }}>
-                    {m.sender} • {m.time}
-                  </div>
-                  <div style={{ fontSize: 14 }}>{m.text}</div>
-                </div>
-              );
-            })
-          )}
-        </div>
-
-        <form
-          onSubmit={handleSend}
+    <div style={{ display: 'flex', flexDirection: 'column', height: 'min(540px, calc(100dvh - 210px))', minHeight: 360 }}>
+      {/* Instagram-style Chat Header */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          paddingBottom: 12,
+          borderBottom: '1px solid var(--border-light)',
+        }}
+      >
+        <div
           style={{
-            borderTop: '1px solid var(--border-light)',
-            padding: 14,
+            width: 38,
+            height: 38,
+            borderRadius: '50%',
+            background: 'var(--navy-deep)',
+            color: '#ffffff',
             display: 'flex',
-            gap: 10,
-            background: 'var(--bg-surface)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 700,
+            fontSize: 13,
+            flexShrink: 0,
           }}
         >
-          <input
-            className="input"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Write a confidential message..."
-          />
-          <button type="submit" className="btn btn-primary">
-            <Send size={16} /> Send
-          </button>
-        </form>
+          FC
+        </div>
+        <div>
+          <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--navy-deep)' }}>Frank A. Chrzanowski, Ph.D.</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Principal Consultant • Confidential</div>
+        </div>
       </div>
+
+      {/* Scrollable Thread (No visible scrollbar) */}
+      <div
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: '14px 2px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+          scrollbarWidth: 'none',
+        }}
+      >
+        {messages.length === 0 ? (
+          <StateView type="empty" title="No messages yet" message="Start a confidential conversation below." />
+        ) : (
+          messages.map((m) => {
+            const isClient = m.role === 'client';
+            return (
+              <div
+                key={m.id}
+                style={{
+                  alignSelf: isClient ? 'flex-end' : 'flex-start',
+                  maxWidth: '78%',
+                  background: isClient ? 'var(--navy-deep)' : 'var(--bg-subtle)',
+                  color: isClient ? '#ffffff' : 'var(--text-primary)',
+                  padding: '10px 14px',
+                  borderRadius: 20,
+                  borderBottomRightRadius: isClient ? 6 : 20,
+                  borderBottomLeftRadius: isClient ? 20 : 6,
+                }}
+              >
+                <div style={{ fontSize: 13.5, lineHeight: 1.4 }}>{m.text}</div>
+                <div style={{ fontSize: 10.5, opacity: 0.7, marginTop: 4, textAlign: isClient ? 'right' : 'left' }}>
+                  {m.time}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Instagram-style Pill Input Bar */}
+      <form
+        onSubmit={handleSend}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          background: '#ffffff',
+          border: '1px solid var(--border-medium)',
+          borderRadius: 'var(--radius-pill)',
+          padding: '5px 5px 5px 14px',
+        }}
+      >
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Message..."
+          style={{
+            border: 'none',
+            outline: 'none',
+            flex: 1,
+            fontSize: 13.5,
+            background: 'transparent',
+            color: 'var(--text-primary)',
+          }}
+        />
+        <button
+          type="submit"
+          aria-label="Send message"
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: '50%',
+            background: 'var(--navy-deep)',
+            color: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <Send size={15} />
+        </button>
+      </form>
     </div>
   );
 }
@@ -593,14 +654,7 @@ export function MessagesScreen({ messages, onSendMessage }) {
 /* 10. BILLING SCREEN */
 export function BillingScreen({ invoices, onPayInvoice }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 24, marginBottom: 4 }}>Billing &amp; Invoices</h1>
-        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          Review billable hours, engagement statements, and online payment status.
-        </p>
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="grid-2">
         <div className="card-highlight">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--green-deep)', fontWeight: 600, fontSize: 13.5 }}>
@@ -619,47 +673,28 @@ export function BillingScreen({ invoices, onPayInvoice }) {
         </div>
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Invoice</th>
-                <th>Matter</th>
-                <th>Period</th>
-                <th>Hours</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((inv) => (
-                <tr key={inv.id}>
-                  <td style={{ fontWeight: 600 }}>{inv.id}</td>
-                  <td>{inv.matterId}</td>
-                  <td>{inv.period}</td>
-                  <td>{inv.hours}</td>
-                  <td>{inv.amountLabel}</td>
-                  <td>
-                    <span className={`badge ${inv.status === 'Paid' ? 'badge-green' : 'badge-warn'}`}>
-                      {inv.status}
-                    </span>
-                  </td>
-                  <td>
-                    {inv.status === 'Pending' ? (
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => onPayInvoice(inv.id)}>
-                        Pay Online
-                      </button>
-                    ) : (
-                      <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Settled</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {invoices.map((inv) => (
+          <div key={inv.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--navy-deep)' }}>{inv.id}</span>
+              <span className={`badge ${inv.status === 'Paid' ? 'badge-green' : 'badge-warn'}`}>{inv.status}</span>
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+              {inv.matterId} • {inv.period} • <strong>{inv.hours}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{inv.amountLabel}</span>
+              {inv.status === 'Pending' ? (
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => onPayInvoice(inv.id)}>
+                  Pay Online
+                </button>
+              ) : (
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--navy-deep)' }}>Settled</span>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

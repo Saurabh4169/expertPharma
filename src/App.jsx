@@ -272,7 +272,13 @@ export function App() {
       case 'pharmacy':
         return <PharmacyScreen />;
       case 'profile':
-        return <ProfileScreen user={user} onLogout={() => setUser(null)} />;
+        return (
+          <ProfileScreen
+            user={user}
+            onUpdateUser={(patch) => setUser((prev) => ({ ...prev, ...patch }))}
+            onLogout={() => setUser(null)}
+          />
+        );
       case 'account':
         return <AccountScreen user={user} onNavigate={navigateTo} onLogout={() => setUser(null)} />;
       case 'admin':

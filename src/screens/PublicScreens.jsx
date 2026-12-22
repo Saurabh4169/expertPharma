@@ -55,20 +55,21 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
           style={{
             margin: '-16px -16px 0',
             position: 'relative',
-            minHeight: 230,
+            minHeight: 224,
             overflow: 'hidden',
+            background: '#081629',
           }}
         >
           <img
-            src="/service-witness.jpg"
-            alt="ExpertPharma, LLC"
+            src="/hero-bg.jpg"
+            alt="ExpertPharma pharmaceutical vials and molecular crystal"
             style={{
               position: 'absolute',
               inset: 0,
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              objectPosition: 'center',
+              objectPosition: 'right center',
               display: 'block',
             }}
           />
@@ -76,9 +77,8 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
             style={{
               position: 'relative',
               zIndex: 1,
-              minHeight: 230,
-              background: 'linear-gradient(45deg, rgba(10, 22, 38, 0.26) 0%, rgba(10, 22, 38, 0.18) 45%, rgba(10, 22, 38, 0.04) 100%)',
-              padding: '24px 20px 48px',
+              minHeight: 224,
+              padding: '24px 20px 46px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'flex-end',
@@ -86,31 +86,36 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
               color: '#ffffff',
             }}
           >
-            <div>
+            <div style={{ maxWidth: '62%' }}>
               <h1
                 style={{
                   color: '#ffffff',
                   fontFamily: 'Georgia, "Times New Roman", serif',
-                  fontWeight: 800,
-                  fontSize: 24,
-                  lineHeight: 1.18,
+                  fontWeight: 700,
+                  fontSize: 'clamp(19px, 5.2vw, 22px)',
+                  lineHeight: 1.2,
+                  letterSpacing: '-0.01em',
                   margin: 0,
+                  textShadow: '0 2px 10px rgba(4, 12, 26, 0.7)',
                 }}
               >
                 Science. Clarity.
                 <br />
-                <span style={{ color: '#ffffff' }}>Expert Testimony.</span>
+                <span style={{ color: '#bfdbfe' }}>Expert Testimony.</span>
               </h1>
               <p
                 style={{
-                  margin: '8px 0 0',
-                  fontSize: 14,
+                  margin: '10px 0 0',
+                  fontSize: 12.5,
                   fontWeight: 500,
-                  lineHeight: 1.4,
-                  color: '#ffffff',
+                  lineHeight: 1.45,
+                  color: '#e2e8f0',
+                  textShadow: '0 1px 6px rgba(4, 12, 26, 0.75)',
                 }}
               >
-                Pharmaceutical Consulting • Law Firms &amp; Sponsors
+                Pharmaceutical Consulting
+                <br />
+                Law Firms &amp; Sponsors
               </p>
             </div>
           </div>
@@ -759,14 +764,7 @@ export function BookCallScreen({ appointments, onAddAppointment, onUpdateAppoint
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 24, marginBottom: 6 }}>Book or Manage a Consultation Call</h1>
-        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          Schedule a confidential call with Frank A. Chrzanowski, Ph.D.
-        </p>
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <form className="card" onSubmit={handleBook} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <h2 style={{ fontSize: 18 }}>

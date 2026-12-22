@@ -37,14 +37,7 @@ export function ArticlesScreen({ articles }) {
   });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 24, marginBottom: 4 }}>Regulatory &amp; Formulation Insights</h1>
-        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          Technical briefings and perspectives from ExpertPharma, LLC.
-        </p>
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: 380 }}>
           <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -120,10 +113,28 @@ export function ArticlesScreen({ articles }) {
 }
 
 /* 12. PROFILE SCREEN */
-export function ProfileScreen({ user, onLogout }) {
+export function ProfileScreen({ user, onUpdateUser, onLogout }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
   const [twoFA, setTwoFA] = useState(true);
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [saved, setSaved] = useState(false);
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    if (onUpdateUser) onUpdateUser({ avatar: url });
+  };
+
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    if (onUpdateUser) onUpdateUser({ name: name.trim() || user.name, email: email.trim() || user.email });
+    setEditing(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+  };
 
   const handleSave = () => {
     setSaved(true);
@@ -131,35 +142,83 @@ export function ProfileScreen({ user, onLogout }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 760 }}>
-      <div>
-        <h1 style={{ fontSize: 24, marginBottom: 4 }}>Account &amp; Settings</h1>
-        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>Manage your portal profile, security, and preferences.</p>
-      </div>
-
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 760 }}>
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: '50%',
-              background: 'var(--bg-highlight)',
-              color: 'var(--green-deep)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <User size={24} />
-          </div>
-          <div>
-            <h2 style={{ fontSize: 18 }}>{user.name}</h2>
-            <div style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
-              {user.email} • <span className="badge badge-green">{user.role}</span>
+          <label style={{ position: 'relative', cursor: 'pointer', flexShrink: 0 }} title="Change profile picture">
+            {user.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name}
+                style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', display: 'block' }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: '50%',
+                  background: 'var(--bg-highlight)',
+                  color: 'var(--navy-deep)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <User size={24} />
+              </div>
+            )}
+            <span
+              style={{
+                position: 'absolute',
+                bottom: -2,
+                right: -2,
+                width: 22,
+                height: 22,
+                borderRadius: '50%',
+                background: 'var(--navy-deep)',
+                color: '#ffffff',
+                fontSize: 12,
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: '2px solid #ffffff',
+              }}
+            >
+              +
+            </span>
+            <input type="file" accept="image/*" onChange={handlePhotoChange} style={{ display: 'none' }} />
+          </label>
+
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <h2 style={{ fontSize: 17, margin: 0 }}>{user.name}</h2>
+            <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+              {user.email}
             </div>
+            <span className="badge badge-green" style={{ marginTop: 6, fontSize: 11 }}>{user.role}</span>
           </div>
+
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing((s) => !s)}>
+            {editing ? 'Cancel' : 'Edit'}
+          </button>
         </div>
+
+        {editing && (
+          <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10, borderTop: '1px solid var(--border-light)' }}>
+            <div>
+              <label className="label" style={{ fontSize: 12 }}>Full Name</label>
+              <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <label className="label" style={{ fontSize: 12 }}>Email</label>
+              <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }}>
+              Save Profile
+            </button>
+          </form>
+        )}
       </div>
 
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -253,14 +312,7 @@ export function AdminScreen({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 24, marginBottom: 4 }}>Firm Administration</h1>
-        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          Manage enquiries, conflict checks, client engagements, appointments, invoices, and published insights.
-        </p>
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {tabs.map((t) => (
           <button
@@ -275,47 +327,29 @@ export function AdminScreen({
       </div>
 
       {tab === 'enquiries' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Client Type</th>
-                  <th>Service</th>
-                  <th>Parties / Conflict Check</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {enquiries.map((enq) => (
-                  <tr key={enq.id}>
-                    <td style={{ fontWeight: 600 }}>{enq.id}</td>
-                    <td>{enq.clientType}</td>
-                    <td>{enq.service}</td>
-                    <td>{enq.parties}</td>
-                    <td>
-                      <span className={`badge ${enq.status === 'Conflict Cleared' ? 'badge-green' : 'badge-warn'}`}>
-                        {enq.status}
-                      </span>
-                    </td>
-                    <td>
-                      {enq.status !== 'Conflict Cleared' && (
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => onUpdateEnquiryStatus(enq.id, 'Conflict Cleared')}
-                        >
-                          Clear Conflict
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {enquiries.map((enq) => (
+            <div key={enq.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--navy-deep)' }}>{enq.id}</span>
+                <span className={`badge ${enq.status === 'Conflict Cleared' ? 'badge-green' : 'badge-warn'}`}>
+                  {enq.status}
+                </span>
+              </div>
+              <div style={{ fontWeight: 600, fontSize: 13.5 }}>{enq.clientType} • {enq.service}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{enq.parties}</div>
+              {enq.status !== 'Conflict Cleared' && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  style={{ alignSelf: 'flex-start', marginTop: 4 }}
+                  onClick={() => onUpdateEnquiryStatus(enq.id, 'Conflict Cleared')}
+                >
+                  Clear Conflict
+                </button>
+              )}
+            </div>
+          ))}
         </div>
       )}
 
@@ -369,31 +403,16 @@ export function AdminScreen({
       )}
 
       {tab === 'invoices' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Invoice</th>
-                  <th>Matter</th>
-                  <th>Hours</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {invoices.map((inv) => (
-                  <tr key={inv.id}>
-                    <td style={{ fontWeight: 600 }}>{inv.id}</td>
-                    <td>{inv.matterId}</td>
-                    <td>{inv.hours}</td>
-                    <td>
-                      <span className={`badge ${inv.status === 'Paid' ? 'badge-green' : 'badge-warn'}`}>{inv.status}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {invoices.map((inv) => (
+            <div key={inv.id} className="card" style={{ padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--navy-deep)' }}>{inv.id}</div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{inv.matterId} • {inv.hours}</div>
+              </div>
+              <span className={`badge ${inv.status === 'Paid' ? 'badge-green' : 'badge-warn'}`}>{inv.status}</span>
+            </div>
+          ))}
         </div>
       )}
 
@@ -427,42 +446,25 @@ export function AdminScreen({
   );
 }
 
-/* ACCOUNT HUB SCREEN (Replaces "More" drawer) */
+/* ACCOUNT HUB SCREEN */
 export function AccountScreen({ user, onNavigate, onLogout }) {
   const sections = [
     {
-      title: 'ACCOUNT',
+      title: 'PORTAL',
       items: [
-        { id: 'profile', label: 'Profile & Security Settings', icon: User },
-        { id: 'about', label: 'About Frank A. Chrzanowski, Ph.D.', icon: UserCheck },
-      ],
-    },
-    {
-      title: 'ENGAGEMENTS & SERVICES',
-      items: [
-        { id: 'documents', label: 'Secure Data Room (Docs)', icon: Briefcase },
-        { id: 'messages', label: 'Private Consultant Messages', icon: MessageSquare },
-        { id: 'enquiry', label: 'New Enquiry & Conflict Check', icon: FilePlus2 },
-        { id: 'book-call', label: 'Book or Manage a Call', icon: Calendar },
+        { id: 'profile', label: 'Profile & Security', icon: User },
+        { id: 'documents', label: 'Documents (Data Room)', icon: Briefcase },
+        { id: 'messages', label: 'Messages', icon: MessageSquare },
+        { id: 'book-call', label: 'Book a Call', icon: Calendar },
         { id: 'billing', label: 'Billing & Invoices', icon: CreditCard },
       ],
     },
     {
-      title: 'RETAIL PHARMACY',
+      title: 'MORE',
       items: [
-        { id: 'pharmacy', label: 'Order Medicines & Upload Rx', icon: Plus },
-      ],
-    },
-    {
-      title: 'RESOURCES',
-      items: [
-        { id: 'articles', label: 'Regulatory & Formulation Articles', icon: BookOpen },
-      ],
-    },
-    {
-      title: 'ADMINISTRATION',
-      items: [
-        { id: 'admin', label: 'Firm Admin Portal', icon: Shield, badge: user.role === 'Admin' ? 'Active' : undefined },
+        { id: 'pharmacy', label: 'Retail Pharmacy', icon: Plus },
+        { id: 'articles', label: 'Insights & Articles', icon: BookOpen },
+        { id: 'admin', label: 'Admin Portal', icon: Shield },
       ],
     },
   ];
@@ -507,7 +509,14 @@ export function AccountScreen({ user, onNavigate, onLogout }) {
             {user.email}
           </div>
         </div>
-        <span className="badge badge-green" style={{ fontSize: 11, flexShrink: 0 }}>{user.role}</span>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          style={{ flexShrink: 0 }}
+          onClick={() => onNavigate('profile')}
+        >
+          Edit
+        </button>
       </div>
 
       {sections.map((sec) => (
