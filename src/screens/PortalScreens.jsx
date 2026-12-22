@@ -63,6 +63,7 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
           borderRadius: 'var(--radius-lg)',
           padding: '16px 16px 14px',
           color: '#ffffff',
+          border: '1px solid rgba(243, 210, 137, 0.28)',
           boxShadow: '0 6px 20px rgba(19, 59, 122, 0.16)',
         }}
       >
@@ -110,7 +111,7 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
             style={{
               width: `${avgProgress}%`,
               height: '100%',
-              background: '#bfdbfe',
+              background: 'linear-gradient(90deg, #d9aa4c 0%, #f3d289 100%)',
               borderRadius: 999,
               transition: 'width 0.3s ease',
             }}

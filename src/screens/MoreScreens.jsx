@@ -734,7 +734,7 @@ export function NotificationsScreen({ notifications, onMarkRead, onMarkAllRead, 
                           width: 8,
                           height: 8,
                           borderRadius: '50%',
-                          background: 'var(--navy-deep)',
+                          background: 'var(--gold-accent)',
                           flexShrink: 0,
                         }}
                       />

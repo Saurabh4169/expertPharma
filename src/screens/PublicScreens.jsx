@@ -103,7 +103,7 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
               >
                 Science. Clarity.
                 <br />
-                <span style={{ color: '#bfdbfe' }}>Expert Testimony.</span>
+                <span style={{ color: 'var(--gold-light)' }}>Expert Testimony.</span>
               </h1>
               <p
                 style={{
@@ -370,6 +370,7 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
             gap: 12,
             color: '#ffffff',
             cursor: 'pointer',
+            border: '1px solid rgba(243, 210, 137, 0.28)',
             boxShadow: '0 6px 18px rgba(19, 59, 122, 0.14)',
           }}
         >

@@ -157,6 +157,7 @@ export function PharmacyScreen({ embedded = false }) {
           justifyContent: 'space-between',
           gap: 12,
           color: '#ffffff',
+          border: '1px solid rgba(243, 210, 137, 0.28)',
           boxShadow: '0 6px 18px rgba(19, 59, 122, 0.16)',
         }}
       >
