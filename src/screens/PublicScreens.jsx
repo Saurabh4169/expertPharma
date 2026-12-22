@@ -538,6 +538,7 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
     { id: 'product-development', label: 'Formulation', icon: FlaskConical },
     { id: 'project-management', label: 'Projects', icon: ClipboardList },
     { id: 'due-diligence', label: 'Diligence', icon: SearchCheck },
+    { id: 'cmc-audits', label: 'Audits', icon: CheckCircle2 },
   ];
 
   const filtered = SERVICES.filter((s) => {
@@ -550,9 +551,6 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
 
   // Full-page Service Detail View (HiveTennis reference - no gradient, no scroll)
   if (serviceMode === 'consultancy' && selectedService) {
-    const srvIdx = SERVICES.findIndex((s) => s.id === selectedService.id);
-    const detailImg = srvIdx % 2 === 0 ? '/service-witness.jpg' : '/service-lab.jpg';
-
     return (
       <div
         className="no-scrollbar"
@@ -567,9 +565,9 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
         }}
       >
         {/* Clean Hero Image (No gradient) */}
-        <div style={{ borderRadius: 14, overflow: 'hidden', height: 140 }}>
+        <div style={{ borderRadius: 14, overflow: 'hidden', height: 150, background: 'var(--surface-ice)' }}>
           <img
-            src={detailImg}
+            src={selectedService.image}
             alt={selectedService.title}
             style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
           />
@@ -577,7 +575,10 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
 
         {/* Concise Details Card */}
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
-          <h1 style={{ fontSize: 18, margin: 0 }}>{selectedService.title}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+            <h1 style={{ fontSize: 18, margin: 0 }}>{selectedService.title}</h1>
+            <span className="badge badge-gold" style={{ fontSize: 10.5 }}>{selectedService.shortTag}</span>
+          </div>
           <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 12.5, lineHeight: 1.45 }}>
             {selectedService.shortDesc}
           </p>
@@ -714,33 +715,6 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
           </button>
         </div>
 
-        {/* Fixed Search Bar (Consultancy mode) */}
-        {serviceMode === 'consultancy' && (
-          <div style={{ position: 'relative' }}>
-            <SearchCheck
-              size={16}
-              style={{
-                position: 'absolute',
-                left: 14,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--text-muted)',
-              }}
-            />
-            <input
-              className="input"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search consulting services..."
-              style={{
-                padding: '9px 14px 9px 38px',
-                borderRadius: 'var(--radius-pill)',
-                fontSize: 13,
-                borderColor: 'var(--border-light)',
-              }}
-            />
-          </div>
-        )}
       </div>
 
       {serviceMode === 'pharmacy' ? (
@@ -834,46 +808,71 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
               padding: '12px 14px calc(116px + env(safe-area-inset-bottom, 0px)) 10px',
             }}
           >
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, alignItems: 'stretch' }}>
-              {filtered.map((srv, idx) => (
-                <div
-                  key={srv.id}
-                  className="card"
-                  style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}
-                >
+            {filtered.length === 0 ? (
+              <StateView
+                type="empty"
+                title="No matching services"
+                message="Try another keyword or reset your category filter."
+                actionLabel="Clear Filters"
+                onAction={() => {
+                  setQuery('');
+                  setSelectedCategory('All');
+                }}
+              />
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, alignItems: 'stretch' }}>
+                {filtered.map((srv) => (
                   <div
-                    onClick={() => setSelectedService(srv)}
-                    style={{ height: 86, borderRadius: 10, overflow: 'hidden', cursor: 'pointer' }}
+                    key={srv.id}
+                    className="card"
+                    style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}
                   >
-                    <img
-                      src={idx % 2 === 0 ? '/service-witness.jpg' : '/service-lab.jpg'}
-                      alt={srv.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    />
-                  </div>
+                    <div
+                      onClick={() => setSelectedService(srv)}
+                      style={{
+                        height: 86,
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        background: 'var(--surface-ice)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <img
+                        src={srv.image}
+                        alt={srv.title}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: srv.image.startsWith('/rx-') ? 'contain' : 'cover',
+                          objectPosition: 'center',
+                          display: 'block',
+                        }}
+                      />
+                    </div>
 
-                  <div style={{ fontSize: 10.5, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {srv.deliverables[0]}
-                  </div>
+                    <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--gold-deep)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {srv.shortTag}
+                    </div>
 
-                  <div
-                    onClick={() => setSelectedService(srv)}
-                    style={{ fontWeight: 700, fontSize: 12, color: 'var(--navy-deep)', lineHeight: 1.25, cursor: 'pointer', flex: 1 }}
-                  >
-                    {srv.title}
-                  </div>
+                    <div
+                      onClick={() => setSelectedService(srv)}
+                      style={{ fontWeight: 700, fontSize: 12, color: 'var(--navy-deep)', lineHeight: 1.25, cursor: 'pointer', flex: 1 }}
+                    >
+                      {srv.title}
+                    </div>
 
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    style={{ width: '100%', borderRadius: 8, fontSize: 11, padding: '6px 4px', letterSpacing: '0.03em' }}
-                    onClick={() => setSelectedService(srv)}
-                  >
-                    ENQUIRY
-                  </button>
-                </div>
-              ))}
-            </div>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      style={{ width: '100%', borderRadius: 8, fontSize: 11, padding: '6px 4px', letterSpacing: '0.03em' }}
+                      onClick={() => setSelectedService(srv)}
+                    >
+                      ENQUIRY
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

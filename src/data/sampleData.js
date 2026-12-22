@@ -12,6 +12,8 @@ export const SERVICES = [
   {
     id: 'expert-witness',
     title: 'Expert Witness',
+    shortTag: 'Litigation Reports',
+    image: '/service-witness.jpg',
     shortDesc: 'Litigation support, technical reports, depositions, and trial testimony for patent and regulatory matters.',
     details: [
       'ANDA / Hatch-Waxman patent litigation support',
@@ -24,6 +26,8 @@ export const SERVICES = [
   {
     id: 'regulatory-documents',
     title: 'Regulatory Documents',
+    shortTag: 'FDA & CMC Filings',
+    image: '/service-lab.jpg',
     shortDesc: 'Preparation and technical review of CMC sections, IND/NDA/ANDA submissions, and FDA briefing packages.',
     details: [
       'Chemistry, Manufacturing, and Controls (CMC) authoring & review',
@@ -36,6 +40,8 @@ export const SERVICES = [
   {
     id: 'product-development',
     title: 'Product Development',
+    shortTag: 'Formulation & QbD',
+    image: '/rx-vitamin-d3.jpg',
     shortDesc: 'Formulation design, excipient selection, process optimization, and scale-up strategy.',
     details: [
       'Solid oral, parenteral, and topical dosage form development',
@@ -48,6 +54,8 @@ export const SERVICES = [
   {
     id: 'project-management',
     title: 'Project Management',
+    shortTag: 'CDMO & Timelines',
+    image: '/hero-bg.jpg',
     shortDesc: 'Cross-functional CMC and R&D program leadership from early development through commercial readiness.',
     details: [
       'Integrated CMC timelines and critical-path tracking',
@@ -60,6 +68,8 @@ export const SERVICES = [
   {
     id: 'due-diligence',
     title: 'Due Diligence',
+    shortTag: 'M&A Risk Review',
+    image: '/hero-lab.jpg',
     shortDesc: 'Technical and regulatory risk assessment for licensing, M&A, and pharmaceutical asset evaluation.',
     details: [
       'Data room audit of CMC, stability, and manufacturing records',
@@ -72,6 +82,8 @@ export const SERVICES = [
   {
     id: 'cmc-audits',
     title: 'CMC & Stability Audits',
+    shortTag: 'ICH & Batch Audits',
+    image: '/rx-probiotic.jpg',
     shortDesc: 'Independent review of stability protocols, analytical methods, and CDMO batch records.',
     details: [
       'ICH stability data & shelf-life justification review',

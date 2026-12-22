@@ -438,7 +438,7 @@ export function App() {
             ref={scrollRef}
             className="app-scroll"
             style={
-              activeScreen === 'services'
+              activeScreen === 'services' || activeScreen === 'messages'
                 ? { overflowY: 'hidden', paddingBottom: 0, display: 'flex', flexDirection: 'column' }
                 : undefined
             }
@@ -449,6 +449,16 @@ export function App() {
               style={
                 activeScreen === 'services'
                   ? { flex: 1, minHeight: 0, height: '100%', padding: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+                  : activeScreen === 'messages'
+                  ? {
+                      flex: 1,
+                      minHeight: 0,
+                      height: '100%',
+                      padding: '12px 16px calc(14px + env(safe-area-inset-bottom, 0px))',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
+                    }
                   : undefined
               }
             >
@@ -456,33 +466,35 @@ export function App() {
             </main>
           </div>
 
-        {/* Floating Pill Bottom Navigation with Smooth Sliding Indicator */}
-        <div className="bottom-nav-wrap">
-          <nav className="bottom-nav" aria-label="Mobile Navigation">
-            <div
-              aria-hidden="true"
-              className="bottom-nav-indicator"
-              style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
-            />
-            {BOTTOM_TABS.map((item, idx) => {
-              const Icon = item.icon;
-              const isActive = idx === activeTabIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-label={item.label}
-                  title={item.label}
-                  className={`bottom-nav-item ${isActive ? 'active' : ''}`}
-                  onClick={() => navigateTo(item.id)}
-                >
-                  <Icon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+        {/* Floating Pill Bottom Navigation with Smooth Sliding Indicator (hidden in full-screen chat) */}
+        {activeScreen !== 'messages' && (
+          <div className="bottom-nav-wrap">
+            <nav className="bottom-nav" aria-label="Mobile Navigation">
+              <div
+                aria-hidden="true"
+                className="bottom-nav-indicator"
+                style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
+              />
+              {BOTTOM_TABS.map((item, idx) => {
+                const Icon = item.icon;
+                const isActive = idx === activeTabIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={item.label}
+                    title={item.label}
+                    className={`bottom-nav-item ${isActive ? 'active' : ''}`}
+                    onClick={() => navigateTo(item.id)}
+                  >
+                    <Icon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        )}
       </div>
     </div>
   );

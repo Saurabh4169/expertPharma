@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   CheckCircle2,
   Circle,
@@ -910,9 +910,14 @@ export function DocumentsScreen({ documents, onUploadDocument, onChangeAccess })
   );
 }
 
-/* 9. MESSAGES SCREEN */
+/* 9. MESSAGES SCREEN (Full-Screen Chat) */
 export function MessagesScreen({ messages, onSendMessage }) {
   const [draft, setDraft] = useState('');
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages.length]);
 
   const handleSend = (e) => {
     e.preventDefault();
@@ -922,10 +927,11 @@ export function MessagesScreen({ messages, onSendMessage }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: 'min(540px, calc(100dvh - 210px))', minHeight: 360 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, height: '100%' }}>
       {/* Instagram-style Chat Header */}
       <div
         style={{
+          flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           gap: 10,
@@ -997,12 +1003,15 @@ export function MessagesScreen({ messages, onSendMessage }) {
             );
           })
         )}
+        <div ref={endRef} />
       </div>
 
       {/* Instagram-style Pill Input Bar */}
       <form
         onSubmit={handleSend}
         style={{
+          flexShrink: 0,
+          marginTop: 8,
           display: 'flex',
           alignItems: 'center',
           gap: 8,
@@ -1010,6 +1019,7 @@ export function MessagesScreen({ messages, onSendMessage }) {
           border: '1px solid var(--border-medium)',
           borderRadius: 'var(--radius-pill)',
           padding: '5px 5px 5px 14px',
+          boxShadow: '0 2px 10px rgba(19, 59, 122, 0.06)',
         }}
       >
         <input
