@@ -101,7 +101,7 @@ textarea:focus-visible {
 
 .phone-frame {
   width: 100%;
-  min-height: 100dvh;
+  height: 100dvh;
   background: var(--bg-page);
   display: flex;
   flex-direction: column;
