@@ -15,10 +15,14 @@ import {
   Search,
   LayoutGrid,
   List,
+  ArrowRight,
+  ChevronRight,
+  MessageSquare,
+  FolderLock,
 } from 'lucide-react';
 import { StateView } from '../components/StateView';
 
-/* 7. CLIENT DASHBOARD SCREEN */
+/* 7. CLIENT DASHBOARD SCREEN (CASES) */
 export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate, userRole }) {
   const isAdmin = userRole === 'Admin';
   const [viewState, setViewState] = useState('ready'); // ready | loading | empty | error
@@ -41,8 +45,79 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
   const inProgressCount = projects.filter((p) => p.status === 'In Progress').length;
   const reviewCount = projects.filter((p) => p.status === 'Review').length;
 
+  const totalMilestones = projects.reduce((sum, p) => sum + p.milestones.length, 0);
+  const doneMilestones = projects.reduce(
+    (sum, p) => sum + p.milestones.filter((m) => m.done).length,
+    0
+  );
+  const avgProgress =
+    totalMilestones > 0 ? Math.round((doneMilestones / totalMilestones) * 100) : 0;
+  const nextCallProject = projects.find((p) => Boolean(p.nextCall));
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* Executive Case Summary Card */}
+      <div
+        style={{
+          background: 'linear-gradient(135deg, #0d2b5c 0%, #133b7a 60%, #1a4f9e 100%)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '16px 16px 14px',
+          color: '#ffffff',
+          boxShadow: '0 6px 20px rgba(19, 59, 122, 0.16)',
+        }}
+      >
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr 1fr',
+            gap: 8,
+            alignItems: 'center',
+            textAlign: 'center',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.1 }}>{projects.length}</div>
+            <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.78)', marginTop: 3, letterSpacing: '0.02em' }}>
+              Active Cases
+            </div>
+          </div>
+          <div style={{ borderLeft: '1px solid rgba(255,255,255,0.16)', borderRight: '1px solid rgba(255,255,255,0.16)' }}>
+            <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.1 }}>{avgProgress}%</div>
+            <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.78)', marginTop: 3, letterSpacing: '0.02em' }}>
+              Overall Progress
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.1 }}>
+              {doneMilestones}/{totalMilestones}
+            </div>
+            <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.78)', marginTop: 3, letterSpacing: '0.02em' }}>
+              Steps Done
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            marginTop: 14,
+            height: 5,
+            background: 'rgba(255,255,255,0.2)',
+            borderRadius: 999,
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              width: `${avgProgress}%`,
+              height: '100%',
+              background: '#bfdbfe',
+              borderRadius: 999,
+              transition: 'width 0.3s ease',
+            }}
+          />
+        </div>
+      </div>
+
       {/* Search + Grid/List Toggle */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ position: 'relative', flex: 1 }}>
@@ -50,7 +125,7 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
             size={15}
             style={{
               position: 'absolute',
-              left: 12,
+              left: 13,
               top: '50%',
               transform: 'translateY(-50%)',
               color: 'var(--text-muted)',
@@ -60,8 +135,13 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
             className="input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search matters, IDs..."
-            style={{ paddingLeft: 34, borderRadius: 'var(--radius-pill)', fontSize: 13 }}
+            placeholder="Search cases, IDs..."
+            style={{
+              padding: '9px 12px 9px 36px',
+              borderRadius: 'var(--radius-pill)',
+              fontSize: 13,
+              borderColor: 'var(--border-light)',
+            }}
           />
         </div>
 
@@ -73,6 +153,7 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
             borderRadius: 'var(--radius-pill)',
             padding: 3,
             gap: 2,
+            flexShrink: 0,
           }}
         >
           <button
@@ -86,8 +167,9 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: layoutMode === 'grid' ? 'var(--green-deep)' : 'transparent',
+              background: layoutMode === 'grid' ? 'var(--navy-deep)' : 'transparent',
               color: layoutMode === 'grid' ? '#ffffff' : 'var(--text-muted)',
+              transition: 'all 0.15s ease',
             }}
           >
             <LayoutGrid size={15} />
@@ -103,8 +185,9 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: layoutMode === 'list' ? 'var(--green-deep)' : 'transparent',
+              background: layoutMode === 'list' ? 'var(--navy-deep)' : 'transparent',
               color: layoutMode === 'list' ? '#ffffff' : 'var(--text-muted)',
+              transition: 'all 0.15s ease',
             }}
           >
             <List size={15} />
@@ -113,22 +196,30 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
       </div>
 
       {/* Filter Pills */}
-      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none' }}>
         {[
           { id: 'All', label: `All (${projects.length})` },
           { id: 'In Progress', label: `In Progress (${inProgressCount})` },
           { id: 'Review', label: `Review (${reviewCount})` },
-        ].map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            onClick={() => setStatusFilter(f.id)}
-            className={`btn btn-sm ${statusFilter === f.id ? 'btn-primary' : 'btn-outline'}`}
-            style={{ flexShrink: 0, fontSize: 12 }}
-          >
-            {f.label}
-          </button>
-        ))}
+        ].map((f) => {
+          const active = statusFilter === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setStatusFilter(f.id)}
+              className={`btn btn-sm ${active ? 'btn-primary' : 'btn-outline'}`}
+              style={{
+                flexShrink: 0,
+                fontSize: 12,
+                padding: '6px 13px',
+                borderColor: active ? 'transparent' : 'var(--border-light)',
+              }}
+            >
+              {f.label}
+            </button>
+          );
+        })}
       </div>
 
       {viewState === 'loading' && <StateView type="loading" />}
@@ -138,44 +229,133 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
       {viewState === 'empty' && (
         <StateView
           type="empty"
-          title="No active engagements"
-          message="Submit a new enquiry to initiate a consulting or expert witness matter."
+          title="No active cases"
+          message="Submit a new enquiry to start a consulting or expert witness case."
           actionLabel="New Enquiry"
           onAction={() => onNavigate('enquiry')}
         />
       )}
 
       {viewState === 'ready' && filteredProjects.length === 0 && (
-        <StateView type="empty" title="No matching matters" message="Try a different search or filter." />
+        <StateView type="empty" title="No matching cases" message="Try a different search or filter." />
       )}
 
+      {/* Case Cards */}
       {viewState === 'ready' && filteredProjects.length > 0 && (
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: layoutMode === 'grid' ? 'repeat(2, 1fr)' : '1fr',
             gap: 12,
+            alignItems: 'stretch',
           }}
         >
           {filteredProjects.map((proj) => {
             const doneCount = proj.milestones.filter((m) => m.done).length;
             const pct = Math.round((doneCount / proj.milestones.length) * 100);
+            const imgSrc = proj.id === 'EP-2026-041' ? '/service-witness.jpg' : '/service-lab.jpg';
+
+            if (layoutMode === 'list') {
+              return (
+                <div
+                  key={proj.id}
+                  className="card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedProjectId(proj.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedProjectId(proj.id);
+                    }
+                  }}
+                  style={{
+                    padding: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <img
+                    src={imgSrc}
+                    alt={proj.title}
+                    style={{
+                      width: 68,
+                      height: 68,
+                      borderRadius: 10,
+                      objectFit: 'cover',
+                      flexShrink: 0,
+                      display: 'block',
+                    }}
+                  />
+                  <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                    <div
+                      style={{
+                        fontWeight: 700,
+                        fontSize: 13.5,
+                        color: 'var(--navy-deep)',
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      {proj.title}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                      {proj.service} • {proj.status}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div
+                        style={{
+                          flex: 1,
+                          height: 5,
+                          background: 'var(--bg-subtle)',
+                          borderRadius: 999,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: `${pct}%`,
+                            height: '100%',
+                            background: 'var(--navy-deep)',
+                            borderRadius: 999,
+                          }}
+                        />
+                      </div>
+                      <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--navy-deep)', whiteSpace: 'nowrap' }}>
+                        {pct}%
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight size={17} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                </div>
+              );
+            }
+
             return (
               <div
                 key={proj.id}
                 className="card"
-                style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8, cursor: 'pointer' }}
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedProjectId(proj.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedProjectId(proj.id);
+                  }
+                }}
+                style={{
+                  padding: 10,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 9,
+                  cursor: 'pointer',
+                }}
               >
-                <div
-                  style={{
-                    height: layoutMode === 'grid' ? 84 : 64,
-                    borderRadius: 12,
-                    overflow: 'hidden',
-                  }}
-                >
+                <div style={{ height: 88, borderRadius: 10, overflow: 'hidden' }}>
                   <img
-                    src={proj.id === 'EP-2026-041' ? '/service-witness.jpg' : '/service-lab.jpg'}
+                    src={imgSrc}
                     alt={proj.title}
                     style={{
                       width: '100%',
@@ -187,11 +367,55 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
                   />
                 </div>
 
-                <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.25 }}>
+                <div
+                  style={{
+                    fontWeight: 700,
+                    fontSize: 13,
+                    color: 'var(--navy-deep)',
+                    lineHeight: 1.3,
+                    flex: 1,
+                  }}
+                >
                   {proj.title}
                 </div>
-                <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--green-accent)', marginTop: 'auto' }}>
-                  {pct}% Done
+
+                <div
+                  style={{
+                    height: 4,
+                    background: 'var(--bg-subtle)',
+                    borderRadius: 999,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${pct}%`,
+                      height: '100%',
+                      background: 'var(--navy-deep)',
+                      borderRadius: 999,
+                    }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                  <span style={{ fontWeight: 700, fontSize: 12, color: 'var(--navy-deep)' }}>
+                    {pct}% Done
+                  </span>
+                  <span
+                    style={{
+                      width: 26,
+                      height: 26,
+                      borderRadius: '50%',
+                      background: 'var(--navy-deep)',
+                      color: '#ffffff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <ArrowRight size={13} />
+                  </span>
                 </div>
               </div>
             );
@@ -199,117 +423,283 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
         </div>
       )}
 
-      {/* Matter Detail & Milestones Modal */}
-      {selectedProject && (
-        <div className="modal-backdrop" onClick={() => setSelectedProjectId(null)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
-              <div>
-                <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-                  <span className="badge badge-neutral">{selectedProject.id}</span>
-                  <span className="badge badge-green">{selectedProject.status}</span>
-                </div>
-                <h2 style={{ fontSize: 18 }}>{selectedProject.title}</h2>
-              </div>
-              <button type="button" onClick={() => setSelectedProjectId(null)} aria-label="Close">
-                <X size={20} />
-              </button>
-            </div>
-
+      {/* Next Consultation Call Card */}
+      {nextCallProject && (
+        <div
+          className="card"
+          style={{
+            padding: '13px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0, flex: 1 }}>
             <div
               style={{
-                background: 'var(--bg-highlight)',
-                padding: '8px 12px',
-                borderRadius: 'var(--radius-sm)',
+                width: 40,
+                height: 40,
+                borderRadius: 10,
+                background: 'var(--bg-subtle)',
+                color: 'var(--navy-deep)',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 8,
-                fontSize: 12.5,
-                color: 'var(--green-deep)',
-                fontWeight: 600,
-                marginBottom: 14,
+                justifyContent: 'center',
+                flexShrink: 0,
               }}
             >
-              <Calendar size={14} />
-              <span>Next Call: {selectedProject.nextCall}</span>
+              <Calendar size={19} />
             </div>
-
-            {/* Visual Progress Bar */}
-            <div style={{ marginBottom: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6, color: 'var(--text-secondary)' }}>
-                <span>Case Progress</span>
-                <strong style={{ color: 'var(--green-deep)' }}>
-                  {Math.round((selectedProject.milestones.filter((m) => m.done).length / selectedProject.milestones.length) * 100)}%
-                </strong>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Next Consultation
               </div>
-              <div style={{ height: 7, background: 'var(--bg-subtle)', borderRadius: 999, overflow: 'hidden' }}>
-                <div
-                  style={{
-                    width: `${Math.round((selectedProject.milestones.filter((m) => m.done).length / selectedProject.milestones.length) * 100)}%`,
-                    height: '100%',
-                    background: 'var(--green-deep)',
-                    borderRadius: 999,
-                  }}
-                />
+              <div
+                style={{
+                  fontWeight: 700,
+                  fontSize: 13,
+                  color: 'var(--navy-deep)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  marginTop: 1,
+                }}
+              >
+                {nextCallProject.nextCall}
               </div>
-            </div>
-
-            {/* Vertical Timeline Stepper */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-              {selectedProject.milestones.map((m, idx) => {
-                const isLast = idx === selectedProject.milestones.length - 1;
-                return (
-                  <div
-                    key={m.id}
-                    role={isAdmin ? 'button' : undefined}
-                    tabIndex={isAdmin ? 0 : undefined}
-                    onClick={() => isAdmin && onToggleMilestone(selectedProject.id, m.id)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'stretch',
-                      gap: 12,
-                      cursor: isAdmin ? 'pointer' : 'default',
-                    }}
-                  >
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 20 }}>
-                      {m.done ? (
-                        <CheckCircle2 size={18} style={{ color: 'var(--green-deep)', flexShrink: 0 }} />
-                      ) : (
-                        <Circle size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                      )}
-                      {!isLast && (
-                        <div
-                          style={{
-                            width: 2,
-                            flex: 1,
-                            minHeight: 18,
-                            background: m.done ? 'var(--green-deep)' : 'var(--border-light)',
-                            margin: '3px 0',
-                          }}
-                        />
-                      )}
-                    </div>
-                    <div style={{ paddingBottom: isLast ? 0 : 14, flex: 1 }}>
-                      <div
-                        style={{
-                          fontSize: 13,
-                          fontWeight: m.done ? 600 : 500,
-                          color: m.done ? 'var(--green-deep)' : 'var(--text-primary)',
-                        }}
-                      >
-                        {m.label}
-                      </div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1 }}>
-                        {m.done ? 'Completed' : 'Pending'}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            style={{ flexShrink: 0, padding: '7px 12px', fontSize: 12 }}
+            onClick={() => onNavigate('book-call')}
+          >
+            Manage
+          </button>
         </div>
       )}
+
+      {/* Case Detail & Timeline Modal */}
+      {selectedProject && (() => {
+        const doneCount = selectedProject.milestones.filter((m) => m.done).length;
+        const pct = Math.round((doneCount / selectedProject.milestones.length) * 100);
+        const firstPendingIdx = selectedProject.milestones.findIndex((m) => !m.done);
+        const modalImg = selectedProject.id === 'EP-2026-041' ? '/service-witness.jpg' : '/service-lab.jpg';
+
+        return (
+          <div className="modal-backdrop" onClick={() => setSelectedProjectId(null)}>
+            <div
+              className="modal-panel"
+              style={{ padding: 0, overflow: 'hidden' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ position: 'relative', height: 120 }}>
+                <img
+                  src={modalImg}
+                  alt={selectedProject.title}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setSelectedProjectId(null)}
+                  aria-label="Close"
+                  style={{
+                    position: 'absolute',
+                    top: 10,
+                    right: 10,
+                    width: 32,
+                    height: 32,
+                    borderRadius: '50%',
+                    background: 'rgba(255,255,255,0.92)',
+                    color: 'var(--navy-deep)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
+                  }}
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <div style={{ padding: 18 }}>
+                <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
+                  <span className="badge badge-neutral">{selectedProject.id}</span>
+                  <span className="badge badge-green">{selectedProject.status}</span>
+                  <span className="badge badge-neutral">{selectedProject.service}</span>
+                </div>
+                <h2 style={{ fontSize: 17.5, lineHeight: 1.3, marginBottom: 12 }}>
+                  {selectedProject.title}
+                </h2>
+
+                <div
+                  style={{
+                    background: 'var(--bg-highlight)',
+                    padding: '9px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    fontSize: 12.5,
+                    color: 'var(--navy-deep)',
+                    fontWeight: 600,
+                    marginBottom: 16,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+                    <Calendar size={14} style={{ flexShrink: 0 }} />
+                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {selectedProject.nextCall}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProjectId(null);
+                      onNavigate('book-call');
+                    }}
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      color: 'var(--navy-deep)',
+                      textDecoration: 'underline',
+                      flexShrink: 0,
+                    }}
+                  >
+                    Call
+                  </button>
+                </div>
+
+                {/* Progress Bar */}
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6, color: 'var(--text-secondary)' }}>
+                    <span>Case Progress</span>
+                    <strong style={{ color: 'var(--navy-deep)' }}>
+                      {pct}% ({doneCount}/{selectedProject.milestones.length})
+                    </strong>
+                  </div>
+                  <div style={{ height: 6, background: 'var(--bg-subtle)', borderRadius: 999, overflow: 'hidden' }}>
+                    <div
+                      style={{
+                        width: `${pct}%`,
+                        height: '100%',
+                        background: 'var(--navy-deep)',
+                        borderRadius: 999,
+                        transition: 'width 0.25s ease',
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Vertical Timeline Stepper */}
+                <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 16 }}>
+                  {selectedProject.milestones.map((m, idx) => {
+                    const isLast = idx === selectedProject.milestones.length - 1;
+                    const isCurrent = idx === firstPendingIdx;
+                    return (
+                      <div
+                        key={m.id}
+                        role={isAdmin ? 'button' : undefined}
+                        tabIndex={isAdmin ? 0 : undefined}
+                        onClick={() => isAdmin && onToggleMilestone(selectedProject.id, m.id)}
+                        onKeyDown={(e) => {
+                          if (isAdmin && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            onToggleMilestone(selectedProject.id, m.id);
+                          }
+                        }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'stretch',
+                          gap: 12,
+                          cursor: isAdmin ? 'pointer' : 'default',
+                        }}
+                      >
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 20 }}>
+                          {m.done ? (
+                            <CheckCircle2 size={18} style={{ color: 'var(--navy-deep)', flexShrink: 0 }} />
+                          ) : isCurrent ? (
+                            <span
+                              style={{
+                                width: 16,
+                                height: 16,
+                                borderRadius: '50%',
+                                border: '2px solid var(--navy-deep)',
+                                background: '#ffffff',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0,
+                                marginTop: 1,
+                              }}
+                            >
+                              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--navy-deep)' }} />
+                            </span>
+                          ) : (
+                            <Circle size={17} style={{ color: 'var(--border-medium)', flexShrink: 0 }} />
+                          )}
+                          {!isLast && (
+                            <div
+                              style={{
+                                width: 2,
+                                flex: 1,
+                                minHeight: 18,
+                                background: m.done ? 'var(--navy-deep)' : 'var(--border-light)',
+                                margin: '3px 0',
+                              }}
+                            />
+                          )}
+                        </div>
+                        <div style={{ paddingBottom: isLast ? 0 : 14, flex: 1 }}>
+                          <div
+                            style={{
+                              fontSize: 13,
+                              fontWeight: m.done || isCurrent ? 600 : 500,
+                              color: m.done || isCurrent ? 'var(--navy-deep)' : 'var(--text-secondary)',
+                            }}
+                          >
+                            {m.label}
+                          </div>
+                          <div style={{ fontSize: 11, color: isCurrent ? 'var(--navy-primary)' : 'var(--text-muted)', marginTop: 1 }}>
+                            {m.done ? 'Completed' : isCurrent ? 'In Progress' : 'Upcoming'}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Modal Action Buttons */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      setSelectedProjectId(null);
+                      onNavigate('messages');
+                    }}
+                  >
+                    <MessageSquare size={14} /> Message
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      setSelectedProjectId(null);
+                      onNavigate('documents');
+                    }}
+                  >
+                    <FolderLock size={14} /> Open Docs
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
