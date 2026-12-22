@@ -13,7 +13,7 @@ import {
 import { PHARMACY_CATEGORIES, PHARMACY_PRODUCTS } from '../data/sampleData';
 import { StateView } from '../components/StateView';
 
-export function PharmacyScreen() {
+export function PharmacyScreen({ stickyTopOffset = 0 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [cart, setCart] = useState([]);
@@ -55,8 +55,22 @@ export function PharmacyScreen() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      {/* Search + Cart Icon Button */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      {/* Sticky Search + Cart Icon Button */}
+      <div
+        style={{
+          position: 'sticky',
+          top: stickyTopOffset,
+          zIndex: 15,
+          margin: stickyTopOffset ? '-14px -16px 0' : '-16px -16px 0',
+          padding: stickyTopOffset ? '8px 16px 10px' : '12px 16px 10px',
+          background: 'rgba(245, 248, 252, 0.96)',
+          backdropFilter: 'blur(12px)',
+          borderBottom: '1px solid rgba(225, 234, 243, 0.7)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+        }}
+      >
         <div style={{ position: 'relative', flex: 1 }}>
           <Search
             size={15}

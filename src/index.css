@@ -78,6 +78,12 @@ textarea {
   font-size: inherit;
 }
 
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
 button {
   cursor: pointer;
   border: none;
@@ -129,10 +135,10 @@ textarea:focus-visible {
 }
 
 .topbar {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
+  position: relative;
   z-index: 30;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-light);
   padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 6px;
@@ -146,7 +152,7 @@ textarea:focus-visible {
   width: 100%;
   max-width: 100%;
   padding: 16px 16px 36px;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Floating Pill Bottom Nav */
@@ -163,45 +169,69 @@ textarea:focus-visible {
 
 .bottom-nav {
   pointer-events: auto;
+  position: relative;
   width: 100%;
-  max-width: 340px;
+  max-width: 344px;
   height: 60px;
   background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--border-light);
   border-radius: 9999px;
-  box-shadow: 0 8px 28px rgba(19, 59, 122, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  display: flex;
+  box-shadow: 0 10px 30px rgba(19, 59, 122, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   align-items: center;
-  justify-content: space-around;
-  padding: 6px 10px;
+  padding: 6px;
+}
+
+.bottom-nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 4);
+  border-radius: 9999px;
+  background: var(--navy-gradient);
+  box-shadow: var(--navy-shadow-sm);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .bottom-nav-item {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 56px;
   height: 48px;
-  padding: 4px 10px;
+  padding: 4px 6px;
   border-radius: 9999px;
+  background: transparent;
   color: var(--text-muted);
   font-size: 10.5px;
   font-weight: 500;
-  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: color 0.24s ease, transform 0.18s ease;
 }
 
-.bottom-nav-item:hover:not(.active) {
-  background: rgba(19, 59, 122, 0.12);
-  color: var(--navy-deep);
+.bottom-nav-item:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bottom-nav-item:hover:not(.active) {
+    color: var(--navy-deep);
+  }
 }
 
 .bottom-nav-item.active {
   color: #ffffff;
-  background: var(--navy-gradient);
-  box-shadow: var(--navy-shadow-sm);
+  background: transparent;
   font-weight: 700;
 }
 

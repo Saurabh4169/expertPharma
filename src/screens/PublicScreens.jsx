@@ -603,71 +603,101 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      {/* HiveTennis-style Segmented Toggle: Consultancy | Retail Pharmacy */}
+      {/* Sticky Header: Segmented Toggle + Search Bar */}
       <div
-        role="tablist"
-        aria-label="Service type"
         style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          background: '#ffffff',
-          border: '1px solid var(--border-light)',
-          borderRadius: 'var(--radius-pill)',
-          padding: 4,
-          boxShadow: '0 2px 10px rgba(19, 59, 122, 0.06)',
+          position: 'sticky',
+          top: 0,
+          zIndex: 20,
+          margin: '-16px -16px 0',
+          padding: '12px 16px 10px',
+          background: 'rgba(245, 248, 252, 0.96)',
+          backdropFilter: 'blur(12px)',
+          borderBottom: '1px solid rgba(225, 234, 243, 0.85)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
         }}
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={serviceMode === 'consultancy'}
-          onClick={() => {
-            setServiceMode('consultancy');
-            setSelectedService(null);
-          }}
+        <div
+          role="tablist"
+          aria-label="Service type"
           style={{
-            padding: '9px 12px',
+            position: 'relative',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            background: '#ffffff',
+            border: '1px solid var(--border-light)',
             borderRadius: 'var(--radius-pill)',
-            fontSize: 13,
-            fontWeight: 700,
-            background: serviceMode === 'consultancy' ? 'var(--navy-gradient)' : 'transparent',
-            color: serviceMode === 'consultancy' ? '#ffffff' : 'var(--text-secondary)',
-            boxShadow: serviceMode === 'consultancy' ? 'var(--navy-shadow-sm)' : 'none',
-            transition: 'all 0.16s ease',
-            whiteSpace: 'nowrap',
+            padding: 4,
+            boxShadow: '0 2px 10px rgba(19, 59, 122, 0.06)',
           }}
         >
-          Consultancy
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={serviceMode === 'pharmacy'}
-          onClick={() => {
-            setServiceMode('pharmacy');
-            setSelectedService(null);
-          }}
-          style={{
-            padding: '9px 12px',
-            borderRadius: 'var(--radius-pill)',
-            fontSize: 13,
-            fontWeight: 700,
-            background: serviceMode === 'pharmacy' ? 'var(--navy-gradient)' : 'transparent',
-            color: serviceMode === 'pharmacy' ? '#ffffff' : 'var(--text-secondary)',
-            boxShadow: serviceMode === 'pharmacy' ? 'var(--navy-shadow-sm)' : 'none',
-            transition: 'all 0.16s ease',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          Retail Pharmacy
-        </button>
-      </div>
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              top: 4,
+              bottom: 4,
+              left: 4,
+              width: 'calc((100% - 8px) / 2)',
+              borderRadius: 'var(--radius-pill)',
+              background: 'var(--navy-gradient)',
+              boxShadow: 'var(--navy-shadow-sm)',
+              transform: `translateX(${serviceMode === 'pharmacy' ? '100%' : '0%'})`,
+              transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
+              willChange: 'transform',
+              pointerEvents: 'none',
+            }}
+          />
+          <button
+            type="button"
+            role="tab"
+            aria-selected={serviceMode === 'consultancy'}
+            onClick={() => {
+              setServiceMode('consultancy');
+              setSelectedService(null);
+            }}
+            style={{
+              position: 'relative',
+              zIndex: 1,
+              padding: '9px 12px',
+              borderRadius: 'var(--radius-pill)',
+              fontSize: 13,
+              fontWeight: 700,
+              color: serviceMode === 'consultancy' ? '#ffffff' : 'var(--text-secondary)',
+              transition: 'color 0.24s ease',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Consultancy
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={serviceMode === 'pharmacy'}
+            onClick={() => {
+              setServiceMode('pharmacy');
+              setSelectedService(null);
+            }}
+            style={{
+              position: 'relative',
+              zIndex: 1,
+              padding: '9px 12px',
+              borderRadius: 'var(--radius-pill)',
+              fontSize: 13,
+              fontWeight: 700,
+              color: serviceMode === 'pharmacy' ? '#ffffff' : 'var(--text-secondary)',
+              transition: 'color 0.24s ease',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Retail Pharmacy
+          </button>
+        </div>
 
-      {serviceMode === 'pharmacy' ? (
-        <PharmacyScreen />
-      ) : (
-        <>
-          {/* Mobile Search Bar */}
+        {/* Fixed Search Bar (Consultancy mode) */}
+        {serviceMode === 'consultancy' && (
           <div style={{ position: 'relative' }}>
             <SearchCheck
               size={16}
@@ -684,20 +714,34 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search consulting services..."
-              style={{ paddingLeft: 38, borderRadius: 'var(--radius-pill)', fontSize: 13 }}
+              style={{
+                padding: '9px 14px 9px 38px',
+                borderRadius: 'var(--radius-pill)',
+                fontSize: 13,
+                borderColor: 'var(--border-light)',
+              }}
             />
           </div>
+        )}
+      </div>
 
-          {/* Left Category Rail + Right 2-Column Grid (Man Matters style) */}
+      {serviceMode === 'pharmacy' ? (
+        <PharmacyScreen stickyTopOffset={68} />
+      ) : (
+        <>
+          {/* Sticky Left Category Rail + Scrollable Right 2-Column Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: 10, alignItems: 'start' }}>
-            {/* Left Rail */}
+            {/* Sticky Left Rail */}
             <div
               style={{
+                position: 'sticky',
+                top: 126,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
                 borderRight: '1px solid var(--border-light)',
                 paddingRight: 6,
+                alignSelf: 'start',
               }}
             >
               {railCategories.map((cat) => {

@@ -41,7 +41,7 @@ import {
   MessagesScreen,
   BillingScreen,
 } from './screens/PortalScreens';
-import { ArticlesScreen, ProfileScreen, AdminScreen, AccountScreen } from './screens/MoreScreens';
+import { ArticlesScreen, ProfileScreen, AdminScreen, AccountScreen, NotificationsScreen } from './screens/MoreScreens';
 import { PharmacyScreen } from './screens/PharmacyScreen';
 
 const NAV_ITEMS = [
@@ -57,6 +57,7 @@ const NAV_ITEMS = [
   { id: 'articles', label: 'Articles', icon: BookOpen, group: 'Resources' },
   { id: 'pharmacy', label: 'Pharmacy', icon: Briefcase, group: 'Retail' },
   { id: 'profile', label: 'Profile', icon: User, group: 'Resources' },
+  { id: 'notifications', label: 'Notifications', icon: Bell, group: 'Resources' },
   { id: 'admin', label: 'Admin', icon: Shield, group: 'Administration' },
 ];
 
@@ -73,6 +74,7 @@ const VALID_ROUTES = new Set([
   'articles',
   'pharmacy',
   'profile',
+  'notifications',
   'account',
   'admin',
 ]);
@@ -87,7 +89,6 @@ export function App() {
   const [user, setUser] = useState(null);
   const [activeScreen, setActiveScreen] = useState(getRouteFromHash);
   const [preselectedService, setPreselectedService] = useState('');
-  const [showNotifications, setShowNotifications] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setShowSplash(false), 1500);
@@ -129,7 +130,7 @@ export function App() {
     return (
       <div className="phone-stage">
         <div className="phone-frame">
-          <div className="app-scroll" style={{ paddingBottom: 0 }}>
+          <div className="app-scroll" style={{ paddingBottom: 0, display: 'flex', flexDirection: 'column' }}>
             <LoginScreen onLogin={(u) => setUser(u)} />
           </div>
         </div>
@@ -142,7 +143,6 @@ export function App() {
   const navigateTo = (screenId) => {
     window.location.hash = `#/${screenId}`;
     setActiveScreen(screenId);
-    setShowNotifications(false);
   };
 
   const handleToggleMilestone = (projectId, milestoneId) => {
@@ -281,6 +281,19 @@ export function App() {
         );
       case 'account':
         return <AccountScreen user={user} onNavigate={navigateTo} onLogout={() => setUser(null)} />;
+      case 'notifications':
+        return (
+          <NotificationsScreen
+            notifications={notifications}
+            onMarkRead={(id) =>
+              setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+            }
+            onMarkAllRead={() =>
+              setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+            }
+            onNavigate={navigateTo}
+          />
+        );
       case 'admin':
         return (
           <AdminScreen
@@ -308,12 +321,27 @@ export function App() {
     }
   };
 
+  const BOTTOM_TABS = [
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'dashboard', label: 'Cases', icon: LayoutDashboard },
+    { id: 'services', label: 'Services', icon: Briefcase },
+    { id: 'account', label: 'Account', icon: User },
+  ];
+
+  const getActiveTabIndex = () => {
+    if (activeScreen === 'home' || activeScreen === 'notifications') return 0;
+    if (activeScreen === 'dashboard') return 1;
+    if (activeScreen === 'services' || activeScreen === 'pharmacy' || activeScreen === 'enquiry') return 2;
+    return 3; // account & account sub-modules (profile, documents, messages, book-call, billing, articles, admin, about)
+  };
+
+  const activeTabIndex = getActiveTabIndex();
+
   return (
     <div className="phone-stage">
       <div className="phone-frame">
-        <div className="app-scroll">
-          {/* Topbar */}
-          {activeScreen === 'home' ? (
+        {/* Topbar (fixed outside scroll container) */}
+        {activeScreen === 'home' ? (
             <header className="topbar" style={{ paddingTop: 6, paddingBottom: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <img
@@ -326,12 +354,11 @@ export function App() {
                 </span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
-
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <button
                   type="button"
                   aria-label="Notifications"
-                  onClick={() => setShowNotifications((s) => !s)}
+                  onClick={() => navigateTo('notifications')}
                   style={{
                     width: 34,
                     height: 34,
@@ -343,7 +370,7 @@ export function App() {
                     position: 'relative',
                   }}
                 >
-                  <Bell size={17} style={{ color: 'var(--green-deep)' }} />
+                  <Bell size={17} style={{ color: 'var(--navy-deep)' }} />
                   {unreadCount > 0 && (
                     <span
                       style={{
@@ -358,49 +385,6 @@ export function App() {
                     />
                   )}
                 </button>
-
-                {showNotifications && (
-                  <div
-                    className="card"
-                    style={{
-                      position: 'absolute',
-                      top: 44,
-                      right: 0,
-                      width: 290,
-                      zIndex: 50,
-                      boxShadow: 'var(--shadow-md)',
-                      padding: 14,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                      <strong style={{ fontSize: 14, color: 'var(--green-deep)' }}>Notifications</strong>
-                      <button
-                        type="button"
-                        style={{ fontSize: 12, color: 'var(--green-primary)', fontWeight: 600 }}
-                        onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}
-                      >
-                        Mark all read
-                      </button>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {notifications.map((n) => (
-                        <div
-                          key={n.id}
-                          style={{
-                            padding: 10,
-                            borderRadius: 'var(--radius-sm)',
-                            background: n.read ? 'var(--bg-subtle)' : 'var(--bg-highlight)',
-                            fontSize: 12.5,
-                          }}
-                        >
-                          <div style={{ fontWeight: 600, color: 'var(--green-deep)' }}>{n.title}</div>
-                          <div style={{ color: 'var(--text-secondary)', marginTop: 2 }}>{n.body}</div>
-                          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{n.time}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             </header>
           ) : (
@@ -442,21 +426,23 @@ export function App() {
             </header>
           )}
 
-          <main key={activeScreen} className="page-container screen-enter">
-            {renderScreen()}
-          </main>
-        </div>
+          <div className="app-scroll">
+            <main key={activeScreen} className="page-container screen-enter">
+              {renderScreen()}
+            </main>
+          </div>
 
-        {/* Floating Pill Bottom Navigation */}
+        {/* Floating Pill Bottom Navigation with Smooth Sliding Indicator */}
         <div className="bottom-nav-wrap">
           <nav className="bottom-nav" aria-label="Mobile Navigation">
-            {[
-              { id: 'home', label: 'Home', icon: Home },
-              { id: 'dashboard', label: 'Cases', icon: LayoutDashboard },
-              { id: 'services', label: 'Services', icon: Briefcase },
-            ].map((item) => {
+            <div
+              aria-hidden="true"
+              className="bottom-nav-indicator"
+              style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
+            />
+            {BOTTOM_TABS.map((item, idx) => {
               const Icon = item.icon;
-              const isActive = activeScreen === item.id;
+              const isActive = idx === activeTabIndex;
               return (
                 <button
                   key={item.id}
@@ -471,16 +457,6 @@ export function App() {
                 </button>
               );
             })}
-            <button
-              type="button"
-              aria-label="Account"
-              title="Account"
-              className={`bottom-nav-item ${activeScreen === 'account' ? 'active' : ''}`}
-              onClick={() => navigateTo('account')}
-            >
-              <User size={19} strokeWidth={activeScreen === 'account' ? 2.3 : 1.9} />
-              <span>Account</span>
-            </button>
           </nav>
         </div>
       </div>

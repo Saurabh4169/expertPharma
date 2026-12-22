@@ -17,6 +17,9 @@ import {
   CreditCard,
   Shield,
   MessageSquare,
+  Bell,
+  FileText,
+  CheckCheck,
 } from 'lucide-react';
 import { StateView } from '../components/StateView';
 
@@ -587,6 +590,182 @@ export function AccountScreen({ user, onNavigate, onLogout }) {
       <button type="button" className="btn btn-danger" style={{ width: '100%' }} onClick={onLogout}>
         <LogOut size={16} /> Log Out
       </button>
+    </div>
+  );
+}
+
+/* NOTIFICATIONS SCREEN */
+export function NotificationsScreen({ notifications, onMarkRead, onMarkAllRead, onNavigate }) {
+  const [filter, setFilter] = useState('all'); // all | unread
+  const unreadCount = notifications.filter((n) => !n.read).length;
+  const visible = filter === 'unread' ? notifications.filter((n) => !n.read) : notifications;
+
+  const getNotifMeta = (notif) => {
+    const title = notif.title.toLowerCase();
+    if (title.includes('document')) return { icon: FileText, target: 'documents', tag: 'Data Room' };
+    if (title.includes('consultation') || title.includes('call')) return { icon: Calendar, target: 'book-call', tag: 'Schedule' };
+    if (title.includes('conflict')) return { icon: CheckCircle2, target: 'dashboard', tag: 'Cases' };
+    return { icon: Bell, target: 'dashboard', tag: 'Update' };
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* Filter Pills + Mark All Read */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            type="button"
+            onClick={() => setFilter('all')}
+            className={`btn btn-sm ${filter === 'all' ? 'btn-primary' : 'btn-outline'}`}
+            style={{
+              fontSize: 12,
+              padding: '6px 13px',
+              borderColor: filter === 'all' ? 'transparent' : 'var(--border-light)',
+            }}
+          >
+            All ({notifications.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter('unread')}
+            className={`btn btn-sm ${filter === 'unread' ? 'btn-primary' : 'btn-outline'}`}
+            style={{
+              fontSize: 12,
+              padding: '6px 13px',
+              borderColor: filter === 'unread' ? 'transparent' : 'var(--border-light)',
+            }}
+          >
+            Unread ({unreadCount})
+          </button>
+        </div>
+
+        {unreadCount > 0 && (
+          <button
+            type="button"
+            onClick={onMarkAllRead}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'var(--navy-deep)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <CheckCheck size={14} /> Read all
+          </button>
+        )}
+      </div>
+
+      {/* Notifications List */}
+      {visible.length === 0 ? (
+        <StateView
+          type="empty"
+          title="You're all caught up"
+          message={filter === 'unread' ? 'No unread notifications right now.' : 'New case, document, and call alerts will appear here.'}
+          actionLabel={filter === 'unread' ? 'Show All' : 'Back to Home'}
+          onAction={() => (filter === 'unread' ? setFilter('all') : onNavigate('home'))}
+        />
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {visible.map((n) => {
+            const { icon: Icon, target, tag } = getNotifMeta(n);
+            return (
+              <div
+                key={n.id}
+                role="button"
+                tabIndex={0}
+                className="card"
+                onClick={() => {
+                  onMarkRead(n.id);
+                  onNavigate(target);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onMarkRead(n.id);
+                    onNavigate(target);
+                  }
+                }}
+                style={{
+                  padding: '13px 14px',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 12,
+                  cursor: 'pointer',
+                  background: n.read ? '#ffffff' : 'var(--bg-highlight)',
+                  borderColor: n.read ? 'var(--border-light)' : 'var(--border-medium)',
+                }}
+              >
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    background: n.read ? 'var(--bg-subtle)' : 'var(--navy-gradient)',
+                    color: n.read ? 'var(--navy-deep)' : '#ffffff',
+                    boxShadow: n.read ? 'none' : 'var(--navy-shadow-sm)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon size={18} />
+                </div>
+
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        fontSize: 13.5,
+                        color: 'var(--navy-deep)',
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      {n.title}
+                    </span>
+                    {!n.read && (
+                      <span
+                        aria-label="Unread"
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          background: 'var(--navy-deep)',
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  <p
+                    style={{
+                      margin: '4px 0 8px',
+                      fontSize: 12.5,
+                      color: 'var(--text-secondary)',
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {n.body}
+                  </p>
+
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span className="badge badge-neutral" style={{ fontSize: 10.5, padding: '2px 8px' }}>
+                      {tag}
+                    </span>
+                    <span style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 500 }}>
+                      {n.time}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
