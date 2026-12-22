@@ -13,9 +13,9 @@ import {
   User,
   Shield,
   Bell,
-  ShieldCheck,
-  ChevronLeft,
+  Settings,
 } from 'lucide-react';
+import { SplashScreen, AppHeader, BottomNav, NotFoundScreen } from './components';
 import {
   FIRM_INFO,
   INITIAL_NOTIFICATIONS,
@@ -41,7 +41,7 @@ import {
   MessagesScreen,
   BillingScreen,
 } from './screens/PortalScreens';
-import { ArticlesScreen, ProfileScreen, AdminScreen, AccountScreen, NotificationsScreen } from './screens/MoreScreens';
+import { ArticlesScreen, ProfileScreen, AdminScreen, AccountScreen, SettingsScreen, NotificationsScreen } from './screens/MoreScreens';
 import { PharmacyScreen } from './screens/PharmacyScreen';
 
 const NAV_ITEMS = [
@@ -57,27 +57,17 @@ const NAV_ITEMS = [
   { id: 'articles', label: 'Articles', icon: BookOpen, group: 'Resources' },
   { id: 'pharmacy', label: 'Pharmacy', icon: Briefcase, group: 'Retail' },
   { id: 'profile', label: 'Profile', icon: User, group: 'Resources' },
+  { id: 'settings', label: 'Settings', icon: Settings, group: 'Resources' },
   { id: 'notifications', label: 'Notifications', icon: Bell, group: 'Resources' },
   { id: 'admin', label: 'Admin', icon: Shield, group: 'Administration' },
 ];
 
-const VALID_ROUTES = new Set([
-  'home',
-  'about',
-  'services',
-  'enquiry',
-  'book-call',
-  'dashboard',
-  'documents',
-  'messages',
-  'billing',
-  'articles',
-  'pharmacy',
-  'profile',
-  'notifications',
-  'account',
-  'admin',
-]);
+const BOTTOM_TABS = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'dashboard', label: 'Cases', icon: LayoutDashboard },
+  { id: 'services', label: 'Services', icon: Briefcase },
+  { id: 'account', label: 'Account', icon: User },
+];
 
 function getRouteFromHash() {
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
@@ -119,18 +109,7 @@ export function App() {
   const [enquiries, setEnquiries] = useState(INITIAL_ENQUIRIES);
 
   if (showSplash) {
-    return (
-      <div className="phone-stage">
-        <div className="phone-frame" style={{ background: '#ffffff', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-          <img
-            src="/logo.png"
-            alt="ExpertPharma, LLC"
-            className="screen-enter"
-            style={{ width: '100%', maxWidth: 260, height: 'auto', objectFit: 'contain' }}
-          />
-        </div>
-      </div>
-    );
+    return <SplashScreen logoSrc="/logo.png" alt={FIRM_INFO.name} />;
   }
 
   if (!user) {
@@ -283,11 +262,12 @@ export function App() {
           <ProfileScreen
             user={user}
             onUpdateUser={(patch) => setUser((prev) => ({ ...prev, ...patch }))}
-            onLogout={() => setUser(null)}
           />
         );
       case 'account':
         return <AccountScreen user={user} onNavigate={navigateTo} onLogout={() => setUser(null)} />;
+      case 'settings':
+        return <SettingsScreen />;
       case 'notifications':
         return (
           <NotificationsScreen
@@ -314,26 +294,9 @@ export function App() {
           />
         );
       default:
-        return (
-          <div className="card" style={{ textAlign: 'center', padding: '44px 20px' }}>
-            <h2 style={{ fontSize: 20, marginBottom: 8 }}>Page Not Found</h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 13.5, marginBottom: 18 }}>
-              The requested section does not exist in ExpertPharma, LLC.
-            </p>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => navigateTo('home')}>
-              Back to Home
-            </button>
-          </div>
-        );
+        return <NotFoundScreen onGoHome={() => navigateTo('home')} />;
     }
   };
-
-  const BOTTOM_TABS = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'dashboard', label: 'Cases', icon: LayoutDashboard },
-    { id: 'services', label: 'Services', icon: Briefcase },
-    { id: 'account', label: 'Account', icon: User },
-  ];
 
   const getActiveTabIndex = () => {
     if (activeScreen === 'home' || activeScreen === 'notifications') return 0;
@@ -344,156 +307,62 @@ export function App() {
 
   const activeTabIndex = getActiveTabIndex();
 
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      navigateTo('home');
+    }
+  };
+
   return (
     <div className="phone-stage">
       <div className="phone-frame">
-        {/* Topbar (fixed outside scroll container) */}
-        {activeScreen === 'home' ? (
-            <header className="topbar" style={{ paddingTop: 6, paddingBottom: 6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <img
-                  src="/logo-icon.png"
-                  alt={FIRM_INFO.name}
-                  style={{ height: 32, width: 32, borderRadius: 8, objectFit: 'contain', display: 'block' }}
-                />
-                <span style={{ fontWeight: 700, color: 'var(--navy-deep)', fontSize: 16 }}>
-                  {FIRM_INFO.name}
-                </span>
-              </div>
+        {/* Fixed Top Header */}
+        <AppHeader
+          isHome={activeScreen === 'home'}
+          firmName={FIRM_INFO.name}
+          title={NAV_ITEMS.find((n) => n.id === activeScreen)?.label || activeScreen}
+          unreadCount={unreadCount}
+          onOpenNotifications={() => navigateTo('notifications')}
+          onBack={handleBack}
+        />
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button
-                  type="button"
-                  aria-label="Notifications"
-                  onClick={() => navigateTo('notifications')}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: '50%',
-                    background: 'var(--bg-subtle)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    position: 'relative',
-                  }}
-                >
-                  <Bell size={17} style={{ color: 'var(--navy-deep)' }} />
-                  {unreadCount > 0 && (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: 5,
-                        right: 6,
-                        width: 8,
-                        height: 8,
-                        borderRadius: '50%',
-                        background: 'var(--gold-accent)',
-                        boxShadow: '0 0 0 2px #ffffff',
-                      }}
-                    />
-                  )}
-                </button>
-              </div>
-            </header>
-          ) : (
-            <header className="topbar" style={{ justifyContent: 'space-between' }}>
-              <button
-                type="button"
-                aria-label="Back"
-                onClick={() => {
-                  if (window.history.length > 1) {
-                    window.history.back();
-                  } else {
-                    navigateTo('home');
-                  }
-                }}
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <span
-                style={{
-                  fontWeight: 700,
-                  fontSize: 13.5,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                {NAV_ITEMS.find((n) => n.id === activeScreen)?.label || activeScreen}
-              </span>
-              <div style={{ width: 34 }} />
-            </header>
-          )}
-
-          <div
-            ref={scrollRef}
-            className="app-scroll"
+        <div
+          ref={scrollRef}
+          className="app-scroll"
+          style={
+            activeScreen === 'services' || activeScreen === 'messages'
+              ? { overflowY: 'hidden', paddingBottom: 0, display: 'flex', flexDirection: 'column' }
+              : undefined
+          }
+        >
+          <main
+            key={activeScreen}
+            className="page-container screen-enter"
             style={
-              activeScreen === 'services' || activeScreen === 'messages'
-                ? { overflowY: 'hidden', paddingBottom: 0, display: 'flex', flexDirection: 'column' }
+              activeScreen === 'services'
+                ? { flex: 1, minHeight: 0, height: '100%', padding: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+                : activeScreen === 'messages'
+                ? {
+                    flex: 1,
+                    minHeight: 0,
+                    height: '100%',
+                    padding: '12px 16px calc(14px + env(safe-area-inset-bottom, 0px))',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden',
+                  }
                 : undefined
             }
           >
-            <main
-              key={activeScreen}
-              className="page-container screen-enter"
-              style={
-                activeScreen === 'services'
-                  ? { flex: 1, minHeight: 0, height: '100%', padding: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-                  : activeScreen === 'messages'
-                  ? {
-                      flex: 1,
-                      minHeight: 0,
-                      height: '100%',
-                      padding: '12px 16px calc(14px + env(safe-area-inset-bottom, 0px))',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      overflow: 'hidden',
-                    }
-                  : undefined
-              }
-            >
-              {renderScreen()}
-            </main>
-          </div>
+            {renderScreen()}
+          </main>
+        </div>
 
-        {/* Floating Pill Bottom Navigation with Smooth Sliding Indicator (hidden in full-screen chat) */}
+        {/* Floating Pill Bottom Navigation (hidden in full-screen chat) */}
         {activeScreen !== 'messages' && (
-          <div className="bottom-nav-wrap">
-            <nav className="bottom-nav" aria-label="Mobile Navigation">
-              <div
-                aria-hidden="true"
-                className="bottom-nav-indicator"
-                style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
-              />
-              {BOTTOM_TABS.map((item, idx) => {
-                const Icon = item.icon;
-                const isActive = idx === activeTabIndex;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={item.label}
-                    title={item.label}
-                    className={`bottom-nav-item ${isActive ? 'active' : ''}`}
-                    onClick={() => navigateTo(item.id)}
-                  >
-                    <Icon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
+          <BottomNav tabs={BOTTOM_TABS} activeIndex={activeTabIndex} onSelect={navigateTo} />
         )}
       </div>
     </div>

@@ -20,7 +20,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { FIRM_INFO, EXPERT_PROFILE, SERVICES, PHARMACY_PRODUCTS } from '../data/sampleData';
-import { StateView } from '../components/StateView';
+import { StateView, SectionHeader, SegmentedToggle } from '../components';
 import { PharmacyScreen } from './PharmacyScreen';
 
 const SERVICE_ICONS = {
@@ -177,16 +177,12 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
 
       {/* Practice Areas (Circular Icon Row) */}
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h2 style={{ fontSize: 17 }}>Practice Areas</h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('services')}
-            style={{ fontSize: 13, fontWeight: 600, color: 'var(--green-primary)' }}
-          >
-            See All
-          </button>
-        </div>
+        <SectionHeader
+          title="Practice Areas"
+          actionLabel="See All"
+          onAction={() => onNavigate('services')}
+          actionColor="var(--green-primary)"
+        />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
           {practiceQuick.map((item) => {
@@ -231,16 +227,12 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
 
       {/* Featured Services (2-Column Tall Cards matching reference) */}
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h2 style={{ fontSize: 17 }}>Featured Services</h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('services')}
-            style={{ fontSize: 13, fontWeight: 600, color: 'var(--green-primary)' }}
-          >
-            See All
-          </button>
-        </div>
+        <SectionHeader
+          title="Featured Services"
+          actionLabel="See All"
+          onAction={() => onNavigate('services')}
+          actionColor="var(--green-primary)"
+        />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
           {filteredServices.slice(0, 2).map((srv) => (
             <div
@@ -287,16 +279,12 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
 
       {/* Retail Pharmacy Section */}
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h2 style={{ fontSize: 17 }}>Retail Pharmacy</h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('pharmacy')}
-            style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy-deep)' }}
-          >
-            See All
-          </button>
-        </div>
+        <SectionHeader
+          title="Retail Pharmacy"
+          actionLabel="See All"
+          onAction={() => onNavigate('pharmacy')}
+          actionColor="var(--navy-deep)"
+        />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginBottom: 12 }}>
           {PHARMACY_PRODUCTS.slice(0, 2).map((prod) => (
@@ -638,82 +626,18 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
           gap: 10,
         }}
       >
-        <div
-          role="tablist"
-          aria-label="Service type"
-          style={{
-            position: 'relative',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            background: '#ffffff',
-            border: '1px solid var(--border-light)',
-            borderRadius: 'var(--radius-pill)',
-            padding: 4,
-            boxShadow: '0 2px 10px rgba(19, 59, 122, 0.06)',
+        <SegmentedToggle
+          ariaLabel="Service type"
+          value={serviceMode}
+          onChange={(mode) => {
+            setServiceMode(mode);
+            setSelectedService(null);
           }}
-        >
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              top: 4,
-              bottom: 4,
-              left: 4,
-              width: 'calc((100% - 8px) / 2)',
-              borderRadius: 'var(--radius-pill)',
-              background: 'var(--navy-gradient)',
-              boxShadow: 'var(--navy-shadow-sm)',
-              transform: `translateX(${serviceMode === 'pharmacy' ? '100%' : '0%'})`,
-              transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
-              willChange: 'transform',
-              pointerEvents: 'none',
-            }}
-          />
-          <button
-            type="button"
-            role="tab"
-            aria-selected={serviceMode === 'consultancy'}
-            onClick={() => {
-              setServiceMode('consultancy');
-              setSelectedService(null);
-            }}
-            style={{
-              position: 'relative',
-              zIndex: 1,
-              padding: '9px 12px',
-              borderRadius: 'var(--radius-pill)',
-              fontSize: 13,
-              fontWeight: 700,
-              color: serviceMode === 'consultancy' ? '#ffffff' : 'var(--text-secondary)',
-              transition: 'color 0.24s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Consultancy
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={serviceMode === 'pharmacy'}
-            onClick={() => {
-              setServiceMode('pharmacy');
-              setSelectedService(null);
-            }}
-            style={{
-              position: 'relative',
-              zIndex: 1,
-              padding: '9px 12px',
-              borderRadius: 'var(--radius-pill)',
-              fontSize: 13,
-              fontWeight: 700,
-              color: serviceMode === 'pharmacy' ? '#ffffff' : 'var(--text-secondary)',
-              transition: 'color 0.24s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Retail Pharmacy
-          </button>
-        </div>
+          options={[
+            { id: 'consultancy', label: 'Consultancy' },
+            { id: 'pharmacy', label: 'Retail Pharmacy' },
+          ]}
+        />
 
       </div>
 
@@ -1018,11 +942,17 @@ export function EnquiryScreen({ preselectedService, onSubmitEnquiry }) {
 export function BookCallScreen({ appointments, onAddAppointment, onUpdateAppointment }) {
   const [date, setDate] = useState('2026-12-30');
   const [time, setTime] = useState('11:00 AM');
-  const [timezone, setTimezone] = useState('America/New_York (EST)');
+  const [timezone, setTimezone] = useState('EST');
   const [title, setTitle] = useState('Initial Technical Consultation');
   const [rescheduleId, setRescheduleId] = useState(null);
+  const [bookedMsg, setBookedMsg] = useState(false);
 
-  const timeSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:30 PM'];
+  const timeSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:30 PM', '04:30 PM'];
+  const shortTz = (tz) => {
+    if (!tz) return 'EST';
+    const match = tz.match(/\(([^)]+)\)/);
+    return match ? match[1] : tz;
+  };
 
   const handleBook = (e) => {
     e.preventDefault();
@@ -1032,119 +962,194 @@ export function BookCallScreen({ appointments, onAddAppointment, onUpdateAppoint
     } else {
       onAddAppointment({
         id: `apt-${Date.now()}`,
-        matterId: 'New Consultation',
-        title,
+        matterId: 'Consultation',
+        title: title.trim() || 'Technical Consultation',
         date,
         time,
         timezone,
         status: 'Confirmed',
       });
     }
+    setBookedMsg(true);
+    setTimeout(() => setBookedMsg(false), 2200);
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <form className="card" onSubmit={handleBook} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <h2 style={{ fontSize: 18 }}>
-            {rescheduleId ? 'Reschedule Selected Call' : 'Schedule New Call'}
-          </h2>
-
-          <div>
-            <label className="label">Topic / Matter</label>
-            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <form
+        className="card"
+        onSubmit={handleBook}
+        style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}
+      >
+        {rescheduleId && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '8px 12px',
+              borderRadius: 'var(--radius-sm)',
+              background: 'var(--gold-bg)',
+              border: '1px solid var(--gold-border)',
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'var(--gold-deep)',
+            }}
+          >
+            <span>Rescheduling call</span>
+            <button
+              type="button"
+              onClick={() => setRescheduleId(null)}
+              style={{ fontSize: 12, fontWeight: 700, color: 'var(--navy-deep)' }}
+            >
+              Cancel
+            </button>
           </div>
+        )}
 
+        <div>
+          <label className="label" style={{ fontSize: 12, marginBottom: 6 }}>Topic</label>
+          <input
+            className="input"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Consultation topic"
+          />
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 10 }}>
           <div>
-            <label className="label">Date</label>
-            <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />
+            <label className="label" style={{ fontSize: 12, marginBottom: 6 }}>Date</label>
+            <input
+              type="date"
+              className="input"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              style={{ padding: '9px 10px', fontSize: 13 }}
+            />
           </div>
-
           <div>
-            <label className="label">Time Slot</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {timeSlots.map((slot) => (
+            <label className="label" style={{ fontSize: 12, marginBottom: 6 }}>Zone</label>
+            <select
+              className="select"
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              style={{ padding: '9px 10px', fontSize: 13 }}
+            >
+              <option value="EST">EST</option>
+              <option value="CST">CST</option>
+              <option value="PST">PST</option>
+              <option value="GMT">GMT</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="label" style={{ fontSize: 12, marginBottom: 6 }}>Time</label>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+            {timeSlots.map((slot) => {
+              const active = time === slot;
+              return (
                 <button
                   key={slot}
                   type="button"
                   onClick={() => setTime(slot)}
-                  className={`btn btn-sm ${time === slot ? 'btn-primary' : 'btn-outline'}`}
+                  style={{
+                    padding: '9px 6px',
+                    borderRadius: 10,
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    background: active ? 'var(--navy-gradient)' : 'var(--bg-subtle)',
+                    color: active ? '#ffffff' : 'var(--navy-deep)',
+                    boxShadow: active ? 'var(--navy-shadow-sm)' : 'none',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.16s ease',
+                  }}
                 >
-                  <Clock size={14} /> {slot}
+                  {slot}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
-
-          <div>
-            <label className="label">Time Zone</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Globe size={16} style={{ color: 'var(--text-muted)' }} />
-              <select className="select" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
-                <option value="America/New_York (EST)">America/New_York (EST)</option>
-                <option value="America/Chicago (CST)">America/Chicago (CST)</option>
-                <option value="America/Los_Angeles (PST)">America/Los_Angeles (PST)</option>
-                <option value="Europe/London (GMT)">Europe/London (GMT)</option>
-              </select>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
-            <button type="submit" className="btn btn-primary">
-              {rescheduleId ? 'Confirm Reschedule' : 'Confirm Booking'}
-            </button>
-            {rescheduleId && (
-              <button type="button" className="btn btn-outline" onClick={() => setRescheduleId(null)}>
-                Cancel Edit
-              </button>
-            )}
-          </div>
-        </form>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h2 style={{ fontSize: 18 }}>Scheduled Calls</h2>
-          {appointments.length === 0 ? (
-            <StateView type="empty" title="No calls scheduled" message="Use the form to book a consultation." />
-          ) : (
-            appointments.map((apt) => (
-              <div key={apt.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="badge badge-neutral">{apt.matterId}</span>
-                  <span className={`badge ${apt.status === 'Cancelled' ? 'badge-error' : 'badge-green'}`}>
-                    {apt.status}
-                  </span>
-                </div>
-                <div style={{ fontWeight: 600, fontSize: 15.5 }}>{apt.title}</div>
-                <div style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
-                  {apt.date} at {apt.time} ({apt.timezone})
-                </div>
-                {apt.status !== 'Cancelled' && (
-                  <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => {
-                        setRescheduleId(apt.id);
-                        setDate(apt.date);
-                        setTime(apt.time);
-                        setTimezone(apt.timezone);
-                      }}
-                    >
-                      Reschedule
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm"
-                      onClick={() => onUpdateAppointment(apt.id, { status: 'Cancelled' })}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))
-          )}
         </div>
+
+        <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: 2 }}>
+          {bookedMsg ? (
+            <>
+              <CheckCircle2 size={16} /> Confirmed
+            </>
+          ) : rescheduleId ? (
+            'Update Call'
+          ) : (
+            'Confirm Booking'
+          )}
+        </button>
+      </form>
+
+      {/* Upcoming Calls */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div
+          style={{
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: '0.07em',
+            color: 'var(--text-muted)',
+            paddingLeft: 4,
+          }}
+        >
+          UPCOMING CALLS
+        </div>
+
+        {appointments.length === 0 ? (
+          <StateView type="empty" title="No calls booked" message="Pick a date and time above." />
+        ) : (
+          appointments.map((apt) => (
+            <div key={apt.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="badge badge-neutral" style={{ fontSize: 10.5 }}>{apt.matterId}</span>
+                <span
+                  className={`badge ${apt.status === 'Cancelled' ? 'badge-error' : 'badge-gold'}`}
+                  style={{ fontSize: 10.5 }}
+                >
+                  {apt.status}
+                </span>
+              </div>
+
+              <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--navy-deep)' }}>{apt.title}</div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                <Clock size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                <span>
+                  {apt.date} • {apt.time} • {shortTz(apt.timezone)}
+                </span>
+              </div>
+
+              {apt.status !== 'Cancelled' && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      setRescheduleId(apt.id);
+                      setDate(apt.date);
+                      setTime(apt.time);
+                      setTimezone(shortTz(apt.timezone));
+                    }}
+                  >
+                    Reschedule
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => onUpdateAppointment(apt.id, { status: 'Cancelled' })}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

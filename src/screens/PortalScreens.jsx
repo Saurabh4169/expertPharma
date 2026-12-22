@@ -12,7 +12,6 @@ import {
   Clock,
   FileText,
   X,
-  Search,
   LayoutGrid,
   List,
   ArrowRight,
@@ -20,7 +19,7 @@ import {
   MessageSquare,
   FolderLock,
 } from 'lucide-react';
-import { StateView } from '../components/StateView';
+import { StateView, SearchInput, Avatar } from '../components';
 
 /* 7. CLIENT DASHBOARD SCREEN (CASES) */
 export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate, userRole }) {
@@ -121,30 +120,7 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
 
       {/* Search + Grid/List Toggle */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ position: 'relative', flex: 1 }}>
-          <Search
-            size={15}
-            style={{
-              position: 'absolute',
-              left: 13,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--text-muted)',
-            }}
-          />
-          <input
-            className="input"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search cases, IDs..."
-            style={{
-              padding: '9px 12px 9px 36px',
-              borderRadius: 'var(--radius-pill)',
-              fontSize: 13,
-              borderColor: 'var(--border-light)',
-            }}
-          />
-        </div>
+        <SearchInput value={query} onChange={setQuery} placeholder="Search cases, IDs..." />
 
         <div
           style={{
@@ -751,55 +727,58 @@ export function DocumentsScreen({ documents, onUploadDocument, onChangeAccess })
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      {/* Mobile Search + Upload Icon Button */}
+      {/* Mobile Search + Upload Button */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ position: 'relative', flex: 1 }}>
-          <Search
-            size={15}
-            style={{
-              position: 'absolute',
-              left: 12,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--text-muted)',
-            }}
-          />
-          <input
-            className="input"
-            placeholder="Search files..."
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            style={{ paddingLeft: 34, borderRadius: 'var(--radius-pill)', fontSize: 13 }}
-          />
-        </div>
+        <SearchInput
+          value={filter}
+          onChange={setFilter}
+          placeholder="Search files..."
+          iconLeft={12}
+          inputPaddingLeft={34}
+          containerStyle={{ minWidth: 0 }}
+        />
 
         <label
           aria-label="Upload Document"
           className="btn btn-primary btn-sm"
-          style={{ cursor: 'pointer', borderRadius: 'var(--radius-pill)', padding: '9px 14px', flexShrink: 0 }}
+          style={{
+            cursor: 'pointer',
+            borderRadius: 'var(--radius-pill)',
+            padding: '9px 14px',
+            flexShrink: 0,
+            whiteSpace: 'nowrap',
+          }}
         >
           <Upload size={15} /> Upload
           <input type="file" onChange={handleFileUpload} style={{ display: 'none' }} />
         </label>
       </div>
 
-      {/* Filter Pills */}
-      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+      {/* Filter Pills (No scrollbar on mobile) */}
+      <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
         {[
           { id: 'All', label: `All (${documents.length})` },
-          { id: 'Sponsor', label: 'Sponsor & Consultant' },
-          { id: 'Counsel', label: 'Counsel Only' },
-        ].map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            onClick={() => setAccessFilter(f.id)}
-            className={`btn btn-sm ${accessFilter === f.id ? 'btn-primary' : 'btn-outline'}`}
-            style={{ flexShrink: 0, fontSize: 12 }}
-          >
-            {f.label}
-          </button>
-        ))}
+          { id: 'Sponsor', label: 'Sponsor' },
+          { id: 'Counsel', label: 'Counsel' },
+        ].map((f) => {
+          const active = accessFilter === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setAccessFilter(f.id)}
+              className={`btn btn-sm ${active ? 'btn-primary' : 'btn-outline'}`}
+              style={{
+                flexShrink: 0,
+                fontSize: 12,
+                padding: '6px 14px',
+                borderColor: active ? 'transparent' : 'var(--border-light)',
+              }}
+            >
+              {f.label}
+            </button>
+          );
+        })}
       </div>
 
       {filtered.length === 0 ? (
@@ -808,14 +787,15 @@ export function DocumentsScreen({ documents, onUploadDocument, onChangeAccess })
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {filtered.map((doc) => (
             <div key={doc.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              {/* Top Row: File Icon + Full-width Filename & Metadata */}
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                 <div
                   style={{
                     width: 40,
                     height: 40,
-                    borderRadius: 12,
-                    background: 'var(--bg-highlight)',
-                    color: 'var(--green-deep)',
+                    borderRadius: 10,
+                    background: 'var(--bg-subtle)',
+                    color: 'var(--navy-deep)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -825,64 +805,112 @@ export function DocumentsScreen({ documents, onUploadDocument, onChangeAccess })
                   <FileText size={19} />
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      fontSize: 13.5,
+                      color: 'var(--navy-deep)',
+                      lineHeight: 1.3,
+                      overflowWrap: 'anywhere',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
                     {doc.name}
                   </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3 }}>
                     {doc.size} • {doc.date}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  aria-label={`Download ${doc.name}`}
-                  onClick={() => handleDownload(doc)}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: '50%',
-                    background: 'var(--bg-highlight)',
-                    color: 'var(--green-deep)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Download size={15} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`History for ${doc.name}`}
-                  onClick={() => setHistoryDoc(doc)}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: '50%',
-                    background: 'var(--bg-subtle)',
-                    color: 'var(--text-secondary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <History size={15} />
-                </button>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Lock size={13} style={{ color: 'var(--green-deep)', flexShrink: 0 }} />
-                <select
-                  aria-label={`Access control for ${doc.name}`}
-                  className="select"
-                  style={{ padding: '5px 10px', fontSize: 12, background: 'var(--bg-subtle)', border: 'none' }}
-                  value={doc.access}
-                  onChange={(e) => onChangeAccess(doc.id, e.target.value)}
+              {/* Bottom Action Bar: Compact Access Selector + Circular Actions */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  paddingTop: 10,
+                  borderTop: '1px solid var(--border-light)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    background: 'var(--bg-subtle)',
+                    borderRadius: 'var(--radius-pill)',
+                    padding: '4px 10px',
+                    minWidth: 0,
+                    flex: 1,
+                    maxWidth: 210,
+                  }}
                 >
-                  <option value="Sponsor & Consultant">Sponsor &amp; Consultant</option>
-                  <option value="Confidential - Counsel Only">Confidential - Counsel Only</option>
-                  <option value="Admin Only">Admin Only</option>
-                </select>
+                  <Lock size={12} style={{ color: 'var(--navy-deep)', flexShrink: 0 }} />
+                  <select
+                    aria-label={`Access control for ${doc.name}`}
+                    value={doc.access}
+                    onChange={(e) => onChangeAccess(doc.id, e.target.value)}
+                    style={{
+                      width: '100%',
+                      minWidth: 0,
+                      border: 'none',
+                      background: 'transparent',
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      color: 'var(--navy-deep)',
+                      outline: 'none',
+                      padding: '2px 0',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <option value="Sponsor & Consultant">Sponsor &amp; Consultant</option>
+                    <option value="Confidential - Counsel Only">Counsel Only</option>
+                    <option value="Admin Only">Admin Only</option>
+                  </select>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    aria-label={`History for ${doc.name}`}
+                    onClick={() => setHistoryDoc(doc)}
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: '50%',
+                      background: 'var(--bg-subtle)',
+                      color: 'var(--text-secondary)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <History size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Download ${doc.name}`}
+                    onClick={() => handleDownload(doc)}
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: '50%',
+                      background: 'var(--navy-gradient)',
+                      boxShadow: 'var(--navy-shadow-sm)',
+                      color: '#ffffff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Download size={15} />
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -890,15 +918,41 @@ export function DocumentsScreen({ documents, onUploadDocument, onChangeAccess })
       )}
 
       {historyDoc && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal-panel">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <h2 style={{ fontSize: 18 }}>Activity History: {historyDoc.name}</h2>
-              <button type="button" onClick={() => setHistoryDoc(null)} aria-label="Close">
-                <X size={20} />
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setHistoryDoc(null)}>
+          <div
+            className="modal-panel"
+            style={{ borderRadius: 16, padding: 18 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                  Activity History
+                </div>
+                <h2 style={{ fontSize: 15.5, color: 'var(--navy-deep)', margin: '3px 0 0', overflowWrap: 'anywhere' }}>
+                  {historyDoc.name}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHistoryDoc(null)}
+                aria-label="Close"
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: '50%',
+                  background: 'var(--bg-subtle)',
+                  color: 'var(--navy-deep)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <X size={17} />
               </button>
             </div>
-            <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 10, color: 'var(--text-secondary)' }}>
+            <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, color: 'var(--text-secondary)', fontSize: 13 }}>
               {historyDoc.history.map((h, i) => (
                 <li key={i}>{h}</li>
               ))}
@@ -939,24 +993,7 @@ export function MessagesScreen({ messages, onSendMessage }) {
           borderBottom: '1px solid var(--border-light)',
         }}
       >
-        <div
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: '50%',
-            background: 'var(--navy-gradient)',
-            boxShadow: 'var(--navy-shadow-sm)',
-            color: '#ffffff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: 13,
-            flexShrink: 0,
-          }}
-        >
-          FC
-        </div>
+        <Avatar initials="FC" size={38} fontSize={13} />
         <div>
           <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--navy-deep)' }}>Frank A. Chrzanowski, Ph.D.</div>
           <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Principal Consultant • Confidential</div>
@@ -1060,46 +1097,77 @@ export function MessagesScreen({ messages, onSendMessage }) {
 
 /* 10. BILLING SCREEN */
 export function BillingScreen({ invoices, onPayInvoice }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="grid-2">
-        <div className="card-highlight">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--green-deep)', fontWeight: 600, fontSize: 13.5 }}>
-            <Clock size={16} /> Logged Billable Hours (Current Cycle)
-          </div>
-          <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--green-deep)', marginTop: 8 }}>24.5 hrs</div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>Across 2 active matters</div>
-        </div>
+  const pendingCount = invoices.filter((inv) => inv.status === 'Pending').length;
 
-        <div className="card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-muted)', fontWeight: 600, fontSize: 13.5 }}>
-            <CreditCard size={16} /> Fee Schedule &amp; Retainer
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* Compact Navy Summary */}
+      <div
+        className="card"
+        style={{
+          background: 'var(--navy-gradient)',
+          color: '#ffffff',
+          border: '1px solid rgba(243, 210, 137, 0.28)',
+          boxShadow: 'var(--navy-shadow-sm)',
+          padding: '16px 18px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 11.5, opacity: 0.8 }}>Billable Hours</div>
+          <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.15, marginTop: 2 }}>24.5 hrs</div>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontSize: 11.5, opacity: 0.8 }}>Pending</div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--gold-light)', marginTop: 2 }}>
+            {pendingCount}
           </div>
-          <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--green-deep)', marginTop: 8 }}>Per Engagement Agreement</div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>ACH, Wire, and Online Card accepted</div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {/* Invoices List */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div
+          style={{
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: '0.07em',
+            color: 'var(--text-muted)',
+            paddingLeft: 4,
+          }}
+        >
+          INVOICES
+        </div>
+
         {invoices.map((inv) => (
-          <div key={inv.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--navy-deep)' }}>{inv.id}</span>
-              <span className={`badge ${inv.status === 'Paid' ? 'badge-green' : 'badge-warn'}`}>{inv.status}</span>
+          <div key={inv.id} className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--navy-deep)' }}>{inv.id}</span>
+                <span className={`badge ${inv.status === 'Paid' ? 'badge-neutral' : 'badge-gold'}`} style={{ fontSize: 10.5 }}>
+                  {inv.status}
+                </span>
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
+                {inv.matterId} • {inv.hours}
+              </div>
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-              {inv.matterId} • {inv.period} • <strong>{inv.hours}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
-              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{inv.amountLabel}</span>
-              {inv.status === 'Pending' ? (
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => onPayInvoice(inv.id)}>
-                  Pay Online
-                </button>
-              ) : (
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--navy-deep)' }}>Settled</span>
-              )}
-            </div>
+
+            {inv.status === 'Pending' ? (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                style={{ flexShrink: 0, padding: '8px 16px' }}
+                onClick={() => onPayInvoice(inv.id)}
+              >
+                Pay
+              </button>
+            ) : (
+              <CheckCircle2 size={20} style={{ color: 'var(--navy-deep)', flexShrink: 0 }} />
+            )}
           </div>
         ))}
       </div>

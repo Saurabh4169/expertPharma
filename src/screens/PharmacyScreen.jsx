@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Search,
   ShoppingCart,
   Plus,
   Minus,
@@ -11,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { PHARMACY_CATEGORIES, PHARMACY_PRODUCTS } from '../data/sampleData';
-import { StateView } from '../components/StateView';
+import { StateView, SearchInput } from '../components';
 
 export function PharmacyScreen({ embedded = false }) {
   const [query, setQuery] = useState('');
@@ -75,30 +74,7 @@ export function PharmacyScreen({ embedded = false }) {
               }
         }
       >
-        <div style={{ position: 'relative', flex: 1 }}>
-          <Search
-            size={15}
-            style={{
-              position: 'absolute',
-              left: 13,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--text-muted)',
-            }}
-          />
-          <input
-            className="input"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search medicines & wellness..."
-            style={{
-              padding: '9px 12px 9px 36px',
-              borderRadius: 'var(--radius-pill)',
-              fontSize: 13,
-              borderColor: 'var(--border-light)',
-            }}
-          />
-        </div>
+        <SearchInput value={query} onChange={setQuery} placeholder="Search medicines & wellness..." />
 
         <button
           type="button"
