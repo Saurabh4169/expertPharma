@@ -435,6 +435,15 @@ textarea:focus-visible {
   animation: screenEnter 0.18s ease-out;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes spin {
   from {
     transform: rotate(0deg);

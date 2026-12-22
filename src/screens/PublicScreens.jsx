@@ -17,9 +17,11 @@ import {
   X,
   Clock,
   Globe,
+  Upload,
 } from 'lucide-react';
-import { FIRM_INFO, EXPERT_PROFILE, SERVICES } from '../data/sampleData';
+import { FIRM_INFO, EXPERT_PROFILE, SERVICES, PHARMACY_PRODUCTS } from '../data/sampleData';
 import { StateView } from '../components/StateView';
+import { PharmacyScreen } from './PharmacyScreen';
 
 const SERVICE_ICONS = {
   'expert-witness': Scale,
@@ -86,14 +88,14 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
               color: '#ffffff',
             }}
           >
-            <div style={{ maxWidth: '62%' }}>
+            <div style={{ maxWidth: '58%' }}>
               <h1
                 style={{
                   color: '#ffffff',
                   fontFamily: 'Georgia, "Times New Roman", serif',
                   fontWeight: 700,
-                  fontSize: 'clamp(19px, 5.2vw, 22px)',
-                  lineHeight: 1.2,
+                  fontSize: 'clamp(17px, 4.6vw, 19.5px)',
+                  lineHeight: 1.22,
                   letterSpacing: '-0.01em',
                   margin: 0,
                   textShadow: '0 2px 10px rgba(4, 12, 26, 0.7)',
@@ -280,6 +282,119 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
           ))}
         </div>
       </div>
+
+      {/* Retail Pharmacy Section */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h2 style={{ fontSize: 17 }}>Retail Pharmacy</h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('pharmacy')}
+            style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy-deep)' }}
+          >
+            See All
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginBottom: 12 }}>
+          {PHARMACY_PRODUCTS.slice(0, 2).map((prod) => (
+            <div
+              key={prod.id}
+              className="card"
+              role="button"
+              tabIndex={0}
+              onClick={() => onNavigate('pharmacy')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigate('pharmacy');
+                }
+              }}
+              style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8, cursor: 'pointer' }}
+            >
+              <div style={{ height: 96, borderRadius: 10, overflow: 'hidden', background: '#f1f5fa' }}>
+                <img
+                  src={prod.image}
+                  alt={prod.name}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+                />
+              </div>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.25 }}>
+                {prod.name}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 'auto' }}>
+                <span style={{ fontSize: 11.5, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {prod.pack}
+                </span>
+                <span
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '50%',
+                    background: 'var(--navy-deep)',
+                    color: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <ArrowRight size={14} />
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Compact Prescription Upload Callout */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onNavigate('pharmacy')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onNavigate('pharmacy');
+            }
+          }}
+          style={{
+            background: 'linear-gradient(135deg, #0d2b5c 0%, #133b7a 60%, #1a4f9e 100%)',
+            borderRadius: 'var(--radius-lg)',
+            padding: '13px 15px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            color: '#ffffff',
+            cursor: 'pointer',
+            boxShadow: '0 6px 18px rgba(19, 59, 122, 0.14)',
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: 13.5 }}>Need OTC or Rx?</div>
+            <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.82)', marginTop: 2 }}>
+              Order medicines &amp; upload prescription
+            </div>
+          </div>
+          <span
+            style={{
+              background: '#ffffff',
+              color: 'var(--navy-deep)',
+              borderRadius: 'var(--radius-pill)',
+              padding: '7px 12px',
+              fontSize: 12,
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Upload size={13} /> Upload Rx
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -406,6 +521,7 @@ export function AboutExpertScreen({ onNavigate }) {
 
 /* 4. SERVICES SCREEN */
 export function ServicesScreen({ onSelectServiceForEnquiry }) {
+  const [serviceMode, setServiceMode] = useState('consultancy'); // consultancy | pharmacy
   const [selectedService, setSelectedService] = useState(null);
   const [query, setQuery] = useState('');
 
@@ -429,13 +545,16 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
   });
 
   // Full-page Service Detail View (HiveTennis reference - no gradient, no scroll)
-  if (selectedService) {
+  if (serviceMode === 'consultancy' && selectedService) {
+    const srvIdx = SERVICES.findIndex((s) => s.id === selectedService.id);
+    const detailImg = srvIdx % 2 === 0 ? '/service-witness.jpg' : '/service-lab.jpg';
+
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {/* Clean Hero Image (No gradient) */}
-        <div style={{ borderRadius: 16, overflow: 'hidden', height: 140 }}>
+        <div style={{ borderRadius: 14, overflow: 'hidden', height: 140 }}>
           <img
-            src="/hero-expert.jpg"
+            src={detailImg}
             alt={selectedService.title}
             style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
           />
@@ -481,122 +600,186 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      {/* Mobile Search Bar */}
-      <div style={{ position: 'relative' }}>
-        <SearchCheck
-          size={16}
-          style={{
-            position: 'absolute',
-            left: 14,
-            top: '50%',
-            transform: 'translateY(-50%)',
-            color: 'var(--text-muted)',
+      {/* HiveTennis-style Segmented Toggle: Consultancy | Retail Pharmacy */}
+      <div
+        role="tablist"
+        aria-label="Service type"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          background: '#ffffff',
+          border: '1px solid var(--border-light)',
+          borderRadius: 'var(--radius-pill)',
+          padding: 4,
+          boxShadow: '0 2px 10px rgba(19, 59, 122, 0.06)',
+        }}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={serviceMode === 'consultancy'}
+          onClick={() => {
+            setServiceMode('consultancy');
+            setSelectedService(null);
           }}
-        />
-        <input
-          className="input"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search consulting services..."
-          style={{ paddingLeft: 38, borderRadius: 'var(--radius-pill)', fontSize: 13 }}
-        />
-      </div>
-
-      {/* Left Category Rail + Right 2-Column Grid (Man Matters style) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: 10, alignItems: 'start' }}>
-        {/* Left Rail */}
-        <div
           style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-            borderRight: '1px solid var(--border-light)',
-            paddingRight: 6,
+            padding: '9px 12px',
+            borderRadius: 'var(--radius-pill)',
+            fontSize: 13,
+            fontWeight: 700,
+            background: serviceMode === 'consultancy' ? 'var(--navy-deep)' : 'transparent',
+            color: serviceMode === 'consultancy' ? '#ffffff' : 'var(--text-secondary)',
+            transition: 'all 0.16s ease',
+            whiteSpace: 'nowrap',
           }}
         >
-          {railCategories.map((cat) => {
-            const Icon = cat.icon;
-            const active = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 4,
-                  padding: '6px 2px',
-                  borderRadius: 12,
-                  background: active ? 'var(--bg-subtle)' : 'transparent',
-                }}
-              >
-                <div
-                  style={{
-                    width: 42,
-                    height: 42,
-                    borderRadius: 12,
-                    background: active ? 'var(--navy-deep)' : '#ffffff',
-                    border: '1px solid var(--border-light)',
-                    color: active ? '#ffffff' : 'var(--navy-deep)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon size={18} />
-                </div>
-                <span style={{ fontSize: 10, fontWeight: active ? 700 : 500, color: active ? 'var(--navy-deep)' : 'var(--text-muted)' }}>
-                  {cat.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Right 2-Column Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, alignItems: 'stretch' }}>
-          {filtered.map((srv, idx) => (
-            <div
-              key={srv.id}
-              className="card"
-              style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}
-            >
-              <div
-                onClick={() => setSelectedService(srv)}
-                style={{ height: 86, borderRadius: 10, overflow: 'hidden', cursor: 'pointer' }}
-              >
-                <img
-                  src={idx % 2 === 0 ? '/service-witness.jpg' : '/service-lab.jpg'}
-                  alt={srv.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-              </div>
-
-              <div style={{ fontSize: 10.5, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {srv.deliverables[0]}
-              </div>
-
-              <div
-                onClick={() => setSelectedService(srv)}
-                style={{ fontWeight: 700, fontSize: 12, color: 'var(--navy-deep)', lineHeight: 1.25, cursor: 'pointer', flex: 1 }}
-              >
-                {srv.title}
-              </div>
-
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                style={{ width: '100%', borderRadius: 8, fontSize: 11, padding: '6px 4px', letterSpacing: '0.03em' }}
-                onClick={() => setSelectedService(srv)}
-              >
-                ENQUIRY
-              </button>
-            </div>
-          ))}
-        </div>
+          Consultancy
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={serviceMode === 'pharmacy'}
+          onClick={() => {
+            setServiceMode('pharmacy');
+            setSelectedService(null);
+          }}
+          style={{
+            padding: '9px 12px',
+            borderRadius: 'var(--radius-pill)',
+            fontSize: 13,
+            fontWeight: 700,
+            background: serviceMode === 'pharmacy' ? 'var(--navy-deep)' : 'transparent',
+            color: serviceMode === 'pharmacy' ? '#ffffff' : 'var(--text-secondary)',
+            transition: 'all 0.16s ease',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Retail Pharmacy
+        </button>
       </div>
+
+      {serviceMode === 'pharmacy' ? (
+        <PharmacyScreen />
+      ) : (
+        <>
+          {/* Mobile Search Bar */}
+          <div style={{ position: 'relative' }}>
+            <SearchCheck
+              size={16}
+              style={{
+                position: 'absolute',
+                left: 14,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'var(--text-muted)',
+              }}
+            />
+            <input
+              className="input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search consulting services..."
+              style={{ paddingLeft: 38, borderRadius: 'var(--radius-pill)', fontSize: 13 }}
+            />
+          </div>
+
+          {/* Left Category Rail + Right 2-Column Grid (Man Matters style) */}
+          <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: 10, alignItems: 'start' }}>
+            {/* Left Rail */}
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+                borderRight: '1px solid var(--border-light)',
+                paddingRight: 6,
+              }}
+            >
+              {railCategories.map((cat) => {
+                const Icon = cat.icon;
+                const active = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: '6px 2px',
+                      borderRadius: 12,
+                      background: active ? 'var(--bg-subtle)' : 'transparent',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 42,
+                        height: 42,
+                        borderRadius: 12,
+                        background: active ? 'var(--navy-deep)' : '#ffffff',
+                        border: '1px solid var(--border-light)',
+                        color: active ? '#ffffff' : 'var(--navy-deep)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Icon size={18} />
+                    </div>
+                    <span style={{ fontSize: 10, fontWeight: active ? 700 : 500, color: active ? 'var(--navy-deep)' : 'var(--text-muted)' }}>
+                      {cat.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right 2-Column Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, alignItems: 'stretch' }}>
+              {filtered.map((srv, idx) => (
+                <div
+                  key={srv.id}
+                  className="card"
+                  style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}
+                >
+                  <div
+                    onClick={() => setSelectedService(srv)}
+                    style={{ height: 86, borderRadius: 10, overflow: 'hidden', cursor: 'pointer' }}
+                  >
+                    <img
+                      src={idx % 2 === 0 ? '/service-witness.jpg' : '/service-lab.jpg'}
+                      alt={srv.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  </div>
+
+                  <div style={{ fontSize: 10.5, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {srv.deliverables[0]}
+                  </div>
+
+                  <div
+                    onClick={() => setSelectedService(srv)}
+                    style={{ fontWeight: 700, fontSize: 12, color: 'var(--navy-deep)', lineHeight: 1.25, cursor: 'pointer', flex: 1 }}
+                  >
+                    {srv.title}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    style={{ width: '100%', borderRadius: 8, fontSize: 11, padding: '6px 4px', letterSpacing: '0.03em' }}
+                    onClick={() => setSelectedService(srv)}
+                  >
+                    ENQUIRY
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
