@@ -69,6 +69,18 @@ export const SERVICES = [
     ],
     deliverables: ['Technical Due Diligence Report', 'CMC Risk Matrix', 'Remediation Roadmap'],
   },
+  {
+    id: 'cmc-audits',
+    title: 'CMC & Stability Audits',
+    shortDesc: 'Independent review of stability protocols, analytical methods, and CDMO batch records.',
+    details: [
+      'ICH stability data & shelf-life justification review',
+      'Analytical method validation & OOS investigation support',
+      'CDMO quality systems & batch record technical audit',
+      'Pre-approval inspection (PAI) technical readiness',
+    ],
+    deliverables: ['CMC Audit Report', 'Stability Gap Summary', 'CAPA Recommendations'],
+  },
 ];
 
 export const EXPERT_PROFILE = {

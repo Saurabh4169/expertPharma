@@ -49,121 +49,121 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Search Bar */}
-      <div style={{ position: 'relative' }}>
-        <SearchCheck
-          size={17}
+      {/* Full-Bleed Hero + Overlapping Search Bar */}
+      <div>
+        <div
           style={{
-            position: 'absolute',
-            left: 14,
-            top: '50%',
-            transform: 'translateY(-50%)',
-            color: 'var(--text-muted)',
+            margin: '-16px -16px 0',
+            position: 'relative',
+            minHeight: 230,
+            overflow: 'hidden',
           }}
-        />
-        <input
-          className="input"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search services"
-          style={{
-            paddingLeft: 40,
-            borderRadius: 'var(--radius-pill)',
-            background: '#ffffff',
-            border: '1px solid var(--border-light)',
-            boxShadow: 'var(--shadow-xs)',
-          }}
-        />
-      </div>
-
-      {/* Hero Banner with AI-Generated Image */}
-      <div
-        style={{
-          borderRadius: 20,
-          background: 'linear-gradient(135deg, #133b7a 0%, #1a4f9e 100%)',
-          color: '#ffffff',
-          overflow: 'hidden',
-          display: 'grid',
-          gridTemplateColumns: '1.1fr 0.9fr',
-          alignItems: 'stretch',
-          height: 142,
-          boxShadow: 'var(--shadow-sm)',
-        }}
-      >
-        <div style={{ padding: '16px 12px 16px 16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div>
-            <h1 style={{ color: '#ffffff', fontSize: 18, lineHeight: 1.2, margin: 0 }}>
-              ExpertPharma, LLC
-            </h1>
-            <p style={{ margin: '4px 0 0', fontSize: 11.5, color: 'rgba(255,255,255,0.86)', lineHeight: 1.35 }}>
-              Consulting &amp; Expert Witness
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'nowrap' }}>
-            <button
-              type="button"
-              className="btn btn-sm"
-              style={{
-                background: '#ffffff',
-                color: 'var(--green-deep)',
-                fontSize: 11.5,
-                padding: '6px 10px',
-                whiteSpace: 'nowrap',
-              }}
-              onClick={() => onNavigate('enquiry')}
-            >
-              Consult Now
-            </button>
-            <a
-              href={`tel:${FIRM_INFO.phone.replace(/[^+\d]/g, '')}`}
-              aria-label="Call ExpertPharma"
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: '50%',
-                background: 'rgba(255,255,255,0.18)',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Phone size={13} />
-            </a>
-            <a
-              href={`mailto:${FIRM_INFO.email}`}
-              aria-label="Email ExpertPharma"
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: '50%',
-                background: 'rgba(255,255,255,0.18)',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Mail size={13} />
-            </a>
-          </div>
-        </div>
-
-        <div style={{ position: 'relative', height: '100%' }}>
+        >
           <img
-            src="/hero-expert.jpg"
-            alt="Frank A. Chrzanowski, Ph.D."
+            src="/service-witness.jpg"
+            alt="ExpertPharma, LLC"
             style={{
+              position: 'absolute',
+              inset: 0,
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              objectPosition: 'right top',
+              objectPosition: 'center',
               display: 'block',
             }}
           />
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 1,
+              minHeight: 230,
+              background: 'linear-gradient(45deg, rgba(10, 22, 38, 0.26) 0%, rgba(10, 22, 38, 0.18) 45%, rgba(10, 22, 38, 0.04) 100%)',
+              padding: '24px 20px 48px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-end',
+              textAlign: 'left',
+              color: '#ffffff',
+            }}
+          >
+            <div>
+              <h1
+                style={{
+                  color: '#ffffff',
+                  fontFamily: 'Georgia, "Times New Roman", serif',
+                  fontWeight: 800,
+                  fontSize: 24,
+                  lineHeight: 1.18,
+                  margin: 0,
+                }}
+              >
+                Science. Clarity.
+                <br />
+                <span style={{ color: '#93c5fd' }}>Expert Testimony.</span>
+              </h1>
+              <p
+                style={{
+                  margin: '8px 0 0',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  lineHeight: 1.4,
+                  color: '#ffffff',
+                }}
+              >
+                Pharmaceutical Consulting • Law Firms &amp; Sponsors
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Overlapping Floating Pill Search Bar */}
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 2,
+            marginTop: -24,
+            background: '#ffffff',
+            borderRadius: 'var(--radius-pill)',
+            boxShadow: '0 8px 24px rgba(15, 36, 66, 0.12)',
+            border: '1px solid var(--border-light)',
+            display: 'flex',
+            alignItems: 'center',
+            padding: '5px 5px 5px 14px',
+            gap: 8,
+          }}
+        >
+          <SearchCheck size={17} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search services..."
+            style={{
+              border: 'none',
+              outline: 'none',
+              flex: 1,
+              fontSize: 13.5,
+              background: 'transparent',
+              color: 'var(--text-primary)',
+            }}
+          />
+          <button
+            type="button"
+            aria-label="Consult Now"
+            onClick={() => onNavigate('enquiry')}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: '50%',
+              background: '#156b48',
+              color: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <ArrowRight size={16} />
+          </button>
         </div>
       </div>
 
@@ -297,13 +297,13 @@ export function HomeScreen({ onNavigate, appointments, projects, notifications }
                   }}
                 >
                   <img
-                    src="/hero-expert.jpg"
+                    src={srv.id === 'expert-witness' ? '/service-witness.jpg' : '/service-lab.jpg'}
                     alt={srv.title}
                     style={{
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
-                      objectPosition: srv.id === 'expert-witness' ? 'left center' : 'right top',
+                      objectPosition: 'center',
                     }}
                   />
                   <div
@@ -465,11 +465,24 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
   const [selectedService, setSelectedService] = useState(null);
   const [query, setQuery] = useState('');
 
-  const filtered = SERVICES.filter(
-    (s) =>
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const railCategories = [
+    { id: 'All', label: 'All', icon: Briefcase },
+    { id: 'expert-witness', label: 'Litigation', icon: Scale },
+    { id: 'regulatory-documents', label: 'Regulatory', icon: FileText },
+    { id: 'product-development', label: 'Formulation', icon: FlaskConical },
+    { id: 'project-management', label: 'Projects', icon: ClipboardList },
+    { id: 'due-diligence', label: 'Diligence', icon: SearchCheck },
+  ];
+
+  const filtered = SERVICES.filter((s) => {
+    const matchCat = selectedCategory === 'All' || s.id === selectedCategory;
+    const matchQuery =
       s.title.toLowerCase().includes(query.toLowerCase()) ||
-      s.shortDesc.toLowerCase().includes(query.toLowerCase())
-  );
+      s.shortDesc.toLowerCase().includes(query.toLowerCase());
+    return matchCat && matchQuery;
+  });
 
   // Full-page Service Detail View (HiveTennis reference - no gradient, no scroll)
   if (selectedService) {
@@ -545,59 +558,100 @@ export function ServicesScreen({ onSelectServiceForEnquiry }) {
         />
       </div>
 
-      {/* 2-Column Grid with ENQUIRY Button */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
-        {filtered.map((srv, idx) => {
-          const positions = ['left center', 'right top', 'center', 'left top', 'right center'];
-          return (
+      {/* Left Category Rail + Right 2-Column Grid (Man Matters style) */}
+      <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: 10, alignItems: 'start' }}>
+        {/* Left Rail */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            borderRight: '1px solid var(--border-light)',
+            paddingRight: 6,
+          }}
+        >
+          {railCategories.map((cat) => {
+            const Icon = cat.icon;
+            const active = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.id)}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '6px 2px',
+                  borderRadius: 12,
+                  background: active ? 'var(--bg-subtle)' : 'transparent',
+                }}
+              >
+                <div
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 12,
+                    background: active ? 'var(--navy-deep)' : '#ffffff',
+                    border: '1px solid var(--border-light)',
+                    color: active ? '#ffffff' : 'var(--navy-deep)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Icon size={18} />
+                </div>
+                <span style={{ fontSize: 10, fontWeight: active ? 700 : 500, color: active ? 'var(--navy-deep)' : 'var(--text-muted)' }}>
+                  {cat.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right 2-Column Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+          {filtered.map((srv, idx) => (
             <div
               key={srv.id}
               className="card"
-              style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}
+              style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}
             >
               <div
                 onClick={() => setSelectedService(srv)}
-                style={{
-                  height: 82,
-                  borderRadius: 12,
-                  overflow: 'hidden',
-                  cursor: 'pointer',
-                }}
+                style={{ height: 86, borderRadius: 10, overflow: 'hidden', cursor: 'pointer' }}
               >
                 <img
-                  src="/hero-expert.jpg"
+                  src={idx % 2 === 0 ? '/service-witness.jpg' : '/service-lab.jpg'}
                   alt={srv.title}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    objectPosition: positions[idx % positions.length],
-                    display: 'block',
-                  }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 />
+              </div>
+
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {srv.deliverables[0]}
               </div>
 
               <div
                 onClick={() => setSelectedService(srv)}
-                style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--navy-deep)', lineHeight: 1.25, cursor: 'pointer' }}
+                style={{ fontWeight: 700, fontSize: 12, color: 'var(--navy-deep)', lineHeight: 1.25, cursor: 'pointer', flex: 1 }}
               >
                 {srv.title}
-              </div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.3, flex: 1 }}>
-                {srv.deliverables[0]}
               </div>
 
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                style={{ width: '100%', borderRadius: 10, fontSize: 12, letterSpacing: '0.03em' }}
+                style={{ width: '100%', borderRadius: 8, fontSize: 11, padding: '6px 4px', letterSpacing: '0.03em' }}
                 onClick={() => setSelectedService(srv)}
               >
                 ENQUIRY
               </button>
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </div>
   );

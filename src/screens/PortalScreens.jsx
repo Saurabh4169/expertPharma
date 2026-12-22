@@ -175,28 +175,23 @@ export function ClientDashboardScreen({ projects, onToggleMilestone, onNavigate,
                   }}
                 >
                   <img
-                    src="/hero-expert.jpg"
+                    src={proj.id === 'EP-2026-041' ? '/service-witness.jpg' : '/service-lab.jpg'}
                     alt={proj.title}
                     style={{
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
-                      objectPosition: proj.id === 'EP-2026-041' ? 'left center' : 'right top',
+                      objectPosition: 'center',
                       display: 'block',
                     }}
                   />
                 </div>
 
-                <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--green-deep)', lineHeight: 1.3 }}>
+                <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--navy-deep)', lineHeight: 1.25 }}>
                   {proj.title}
                 </div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{proj.service}</div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: 4 }}>
-                  <span style={{ fontWeight: 700, fontSize: 12.5, color: 'var(--green-deep)' }}>{pct}% Done</span>
-                  <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                    {doneCount}/{proj.milestones.length} steps
-                  </span>
+                <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--green-accent)', marginTop: 'auto' }}>
+                  {pct}% Done
                 </div>
               </div>
             );
